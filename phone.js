@@ -1,10 +1,13 @@
 (function(){
-  var PHOTOS={},CURRENT=null;
+  var PHOTOS={},REVIEWS=null,CURRENT=null;
   fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}}).catch(function(){});
+  fetch('data/reviews.json').then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0]; }
   function dmy(s){ if(!s) return ''; var p=s.split('-'); return p[2]+'-'+p[1]+'-'+p[0]; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  // بعض القيم عند المصدر جواها صورة ماركداون base64 بدل نص، بنشيلها من العرض
+  function clean(s){ return String(s==null?'':s).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\s+/g,' ').trim(); }
   function cmpGet(){ try{ return JSON.parse(localStorage.getItem('cmp')||'[]'); }catch(e){ return []; } }
   function cmpSet(v){ localStorage.setItem('cmp',JSON.stringify(v)); }
 
@@ -44,12 +47,12 @@
 
     var specsHTML=p.sections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){
-        return '<dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd>';
+        return '<dt>'+esc(f.label)+'</dt><dd>'+esc(clean(f.value))+'</dd>';
       }).join('')+'</dl></section>';
     }).join('');
 
     var empt=p.empty_fields&&p.empty_fields.length
-      ? '<section class="sec" style="margin-top:12px"><h3>خصائص سايبها المصدر من غير قيمة</h3><div style="padding:8px 10px" class="empties">'+p.empty_fields.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<div style="margin-top:6px">المصدر سايب الخانات دي فاضية، فمفيش هنا أي تأكيد إن الموبايل بيدعمها أو لأ.</div></div></section>'
+      ? '<section class="sec" style="margin-top:12px"><h3>خصائص سايبها المصدر من غير قيمة</h3><div style="padding:8px 10px" class="empties">'+p.empty_fields.filter(function(x){return !/^\s*!\[/.test(String(x)) && String(x).indexOf('data:image')<0;}).map(function(x){return '<span>'+esc(clean(x))+'</span>';}).join('')+'<div style="margin-top:6px">المصدر سايب الخانات دي فاضية، فمفيش هنا أي تأكيد إن الموبايل بيدعمها أو لأ.</div></div></section>'
       : '';
 
     CURRENT=p.slug;
@@ -59,6 +62,7 @@
       +(p.status?'<span>·</span><span>'+esc(p.status)+'</span>':'')
       +(p.fiveg?'<span class="tag g5">5G</span>':'')
       +'</div></div></div>'
+      +'<div id="rv"></div>'
       +'<div class="pgrid">'
       +'<div><div class="box"><h2>باختصار</h2><p class="summary">'+esc(p.summary||'')+'</p></div>'
       +'<div class="specs" style="margin-top:12px">'+specsHTML+'</div>'+empt+'</div>'
@@ -66,6 +70,8 @@
       +'<div class="actions"><button class="btn sm" id="addCmp">ضيفه للمقارنة</button><a class="btn ghost sm" href="index.html">كل الموبايلات</a></div>'
       +'<div class="box" style="margin-top:12px"><h2>ملاحظة</h2><div style="font-size:12px;color:var(--muted)">السعر بيتغيّر في السوق، والصفحة دي بتعرض آخر رقم نشره المصدر بالتاريخ اللي فوق. لو الرقم قديم، اتأكد من الصفحة الأصلية قبل الشراء.</div></div>'
       +'</div></div>';
+
+    renderReview();
 
     var btn=document.getElementById('addCmp');
     var cur=cmpGet();
@@ -76,6 +82,29 @@
       location.href='compare.html?p='+c.join(',');
     };
     paintCmp();
+  }
+
+  function renderReview(){
+    var host=document.getElementById('rv'); if(!host) return;
+    var r=REVIEWS&&REVIEWS[CURRENT];
+    if(!r){ host.innerHTML=''; return; }
+    var pct=Math.max(3,Math.min(100,(+r.score||0)*10));
+    var basis=r.basis==='value';
+    function list(a){ return (a||[]).map(function(t){return '<li><span>'+esc(t)+'</span></li>';}).join(''); }
+    host.innerHTML='<section class="rv">'
+      +'<div class="rvh"><h2>تقييم دليل الموبايلات</h2>'
+      +'<span class="rvbr">'+(basis?('فئة السعر: '+esc(r.bracket)):'مفيش سعر منشور')+'</span>'
+      +'<span class="rvnote">'+(basis?'نسبة لفئة السعر':'على المواصفات لوحدها')+'</span></div>'
+      +'<div class="rvb">'
+      +'<div class="rvs"><div class="rvn"><b>'+(+r.score||0).toFixed(1)+'</b><span>/10</span></div>'
+      +'<div class="rvbar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="rvcap">'+(basis?'قيمة مقابل السعر':'مواصفات')+'</div></div>'
+      +'<div class="rvt"><p class="rvv">'+esc(r.verdict)+'</p>'
+      +'<div class="rvpc"><div class="rvcol pro"><h4>مميزات</h4><ul>'+list(r.pros)+'</ul></div>'
+      +'<div class="rvcol con"><h4>عيوب</h4><ul>'+list(r.cons)+(r.cons_note?'<li class="nt">'+esc(r.cons_note)+'</li>':'')+'</ul></div></div>'
+      +'<p class="rvwho"><b>مناسب لمين:</b>'+esc(r.who)+'</p></div></div>'
+      +'<div class="rvf">تقييم تحريري مبني على المواصفات اللي المصدر ناشرها، من غير تجربة استخدام ولا قياسات من عندنا. مفيش تقييمات مستخدمين ولا أرقام نجيمات.</div>'
+      +'</section>';
   }
 
   function paintCmp(){

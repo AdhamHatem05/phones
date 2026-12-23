@@ -1,0 +1,58 @@
+name: بناء تلقائي
+
+# أي تعديل على ملفات الموبايلات أو سكربتات البناء بيعيد توليد الملفات المشتقة:
+# الفهرس، الإحصائيات، العائلات، التقييمات، وصفحات السنوات والعائلات.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/phones/**'
+      - 'build/**'
+      - '.github/workflows/rebuild.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تشغيل سكربتات البناء
+        run: |
+          python3 build/index.py
+          python3 build/meta.py
+          python3 build/families.py
+          python3 build/reviews.py
+          python3 build/pages.py
+
+      - name: حفظ الملفات المشتقة
+        id: save
+        run: |
+          git config user.name "phones-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "مفيش تغييرات في الملفات المشتقة"
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "بناء تلقائي: الفهرس والعائلات والتقييمات وصفحات الأقسام"
+            git push || (git pull --rebase --autostash && git push)
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      # كوميت البوت مش بيفتح الوركفلو بتاع النشر لوحده، فبنطلبه بنفسنا.
+      - name: طلب نشر الموقع
+        if: steps.save.outputs.changed == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status'

@@ -1,12 +1,12 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دليل الموبايلات — أسعار ومواصفات 2025–2026</title>
-<meta name="description" content="كتالوج موبايلات 2025 و2026: صورة، نسخ التخزين والرام بسعر كل نسخة، ومواصفات كاملة.">
+<meta name="description" content="كتالوج موبايلات 2025 و2026 مرتب بالسنين وبعائلات الموديلات: صورة، نسخ التخزين والرام بسعر كل نسخة، ومواصفات كاملة.">
 <link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg" type="image/svg+xml">
 </head><body>
 <header class="top"><div class="wrap">
   <a class="logo" href="index.html">دليل الموبايلات</a>
-  <nav><a href="index.html" class="on">كل الموبايلات</a><a href="compare.html">مقارنة</a></nav>
+  <nav><a href="index.html" class="on">الرئيسية</a><a href="#years">السنوات</a><a href="#fams">الموديلات</a><a href="compare.html">مقارنة</a></nav>
   <form class="sbox" id="sform" role="search"><input id="q" type="search" enterkeyhint="search" placeholder="ابحث باسم الموبايل أو الماركة…" autocomplete="off" aria-label="بحث"></form>
   <button class="fbtn" id="fbtn">الفلاتر</button>
   <span class="meta" id="topMeta"></span>
@@ -14,6 +14,7 @@
 <div class="wrap layout">
   <aside class="side">
     <div class="sblock"><h3>الماركات</h3><div id="brandList"></div></div>
+    <div class="sblock"><h3>الموديلات</h3><div id="famList"></div></div>
     <div class="sblock"><h3>سنة الإعلان</h3><div id="yearList"></div></div>
     <div class="sblock"><h3>الشبكة</h3><div id="netList"></div></div>
     <div class="sblock"><h3>السعر يبدأ من</h3><div id="priceList"></div></div>
@@ -22,19 +23,39 @@
     <div class="sblock"><button class="reset" id="reset">صفّر الفلاتر</button></div>
   </aside>
   <main>
-    <section class="sec-new">
+    <div class="statbar" id="statbar"></div>
+
+    <section class="sec-new" id="secNew">
       <div class="sechead"><h2>أحدث الإضافات</h2><span class="sub" id="newSub"></span></div>
-      <div class="grid" id="newGrid"></div>
+      <div class="newstrip" id="newGrid"></div>
     </section>
-    <section>
-      <div class="sechead"><h2>كل الموبايلات</h2><span class="sub"><b id="cnt"></b> موبايل</span>
-        <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
+
+    <section id="years"></section>
+
+    <section id="fams"></section>
+
+    <section id="allsec">
+      <details class="alld">
+        <summary><span class="st">كل الموبايلات</span><b id="cnt"></b><span class="hint">القايمة الكاملة في صفحة واحدة</span></summary>
+        <div class="allbar">
+          <span>ترتيب:</span>
+          <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
+        </div>
+        <div class="grid" id="list"></div>
+      </details>
+    </section>
+
+    <section id="results" style="display:none">
+      <div class="sechead"><h2>نتايج الفلترة</h2><span class="sub"><b id="rcnt"></b></span>
+        <select id="rsort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
       </div>
-      <div class="grid" id="list"></div>
+      <div class="grid" id="rlist"></div>
+      <div class="none" id="rnone" style="display:none">مفيش موبايل بالمواصفات دي. <a href="#" id="rclear">صفّر الفلاتر</a></div>
     </section>
+
     <footer>
-      المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. التقييمات تقييم تحريري من نفس المواصفات دي، مش تقييمات مستخدمين. الصور من صفحات الشركات الرسمية. آخر قراءة: <span id="readDate"></span>.
+      المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. التقييمات تقييم تحريري من نفس المواصفات دي، مش تقييمات مستخدمين. الصور من صفحات الشركات الرسمية. عائلات الموديلات متجمّعة من أسماء الموديلات نفسها، والموديل المفرد مش بيتحسب عيلة. آخر قراءة: <span id="readDate"></span>.
     </footer>
   </main>
 </div>
-<script src="app.js"></script></body></html>
+<script src="core.js"></script><script src="app.js"></script></body></html>

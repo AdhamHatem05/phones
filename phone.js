@@ -1,5 +1,16 @@
 (function(){
-  var PHOTOS={},REVIEWS=null,CURRENT=null;
+  var PHOTOS={},REVIEWS=null,CURRENT=null,PNAME='',FAM={};
+  fetch('data/families.json').then(function(r){return r.json();}).then(function(d){
+    ((d&&d.families)||[]).forEach(function(f){(f.slugs||[]).forEach(function(s){FAM[s]=f;});});
+    if(CURRENT) setCrumb();
+  }).catch(function(){});
+  function setCrumb(){
+    var host=document.querySelector('.crumb'); if(!host) return;
+    var f=FAM[CURRENT];
+    host.innerHTML='<a href="index.html">كل الموبايلات</a> ← '
+      +(f?'<a href="family/'+f.slug+'/">'+esc(f.name)+'</a> ← ':'')
+      +'<span>'+esc(PNAME)+'</span>';
+  }
   fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}}).catch(function(){});
   fetch('data/reviews.json').then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -26,7 +37,7 @@
 
   function paint(p){
     document.title=p.name+' — المواصفات والسعر | دليل الموبايلات';
-    document.getElementById('crumbName').textContent=p.name;
+    PNAME=p.name; CURRENT=p.slug; setCrumb();
     var src=document.getElementById('srcLink'); src.href=p.url;
 
     var vs=(p.variants||[]).slice().sort(function(a,b){ if(a.storage==null) return 1; if(b.storage==null) return -1; return a.storage-b.storage; });

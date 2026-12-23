@@ -70,3 +70,36 @@
   };
   window.DL=DL;
 })();
+
+/* ---------- حركة: عدّاد أرقام خفيف في شريط الأرقام وKPI ---------- */
+(function(){
+  try{
+    if(!window.requestAnimationFrame) return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function run(el){
+      var t=(el.textContent||'').trim();
+      if(!/^\d{2,6}$/.test(t)) return;
+      var n=+t,start=null,dur=460;
+      el.textContent='0';
+      function step(ts){
+        if(start===null) start=ts;
+        var k=(ts-start)/dur; if(k>1) k=1;
+        var e=1-Math.pow(1-k,3);
+        el.textContent=String(Math.round(n*e));
+        if(k<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function scan(node){
+      if(!node||node.nodeType!==1) return;
+      var els=[];
+      if(node.matches&&node.matches('.statbar b,.kpi b')) els.push(node);
+      if(node.querySelectorAll) els=els.concat([].slice.call(node.querySelectorAll('.statbar b,.kpi b')));
+      els.forEach(function(el){ if(el.getAttribute('data-ncnt')) return; el.setAttribute('data-ncnt','1'); run(el); });
+    }
+    var mo=new MutationObserver(function(ms){
+      ms.forEach(function(m){ [].slice.call(m.addedNodes).forEach(scan); });
+    });
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+})();

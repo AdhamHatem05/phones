@@ -1,4 +1,6 @@
 (function(){
+  var PHOTOS={},CURRENT=null;
+  fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0]; }
   function dmy(s){ if(!s) return ''; var p=s.split('-'); return p[2]+'-'+p[1]+'-'+p[0]; }
@@ -24,32 +26,21 @@
     document.getElementById('crumbName').textContent=p.name;
     var src=document.getElementById('srcLink'); src.href=p.url;
 
-    var eg=p.price_egp||[], ot=p.price_other||[];
-    var priceHTML='';
-    if(eg.length){
-      var first=eg[0];
-      priceHTML+='<div class="big num">'+first.amount+' <small>'+esc(first.currency)+'</small></div>';
-      if(first.variant) priceHTML+='<div style="font-size:12px;color:var(--muted)">'+esc(first.variant)+'</div>';
-      if(eg.length>1){
-        priceHTML+='<ul>'+eg.slice(1).map(function(e){
-          return '<li><span class="v">'+esc(e.variant||'نسخة')+'</span><span class="a num">'+e.amount+' '+esc(e.currency)+'</span></li>';
-        }).join('')+'</ul>';
-      }
-    } else {
-      priceHTML+='<div class="nop">مفيش سعر مصري منشور للموبايل ده.</div>';
-    }
-    if(ot.length){
-      priceHTML+='<ul>'+ot.map(function(e){
-        var t=e.text.replace(/\s+/g,' ').trim();
-        var where=t.indexOf('في الخارج')===0?'في الخارج':(t.split('للنسخة')[0]||'خارج مصر');
-        return '<li><span class="v">'+esc(where.replace(/[:\-–]\s*$/,''))+' · '+esc(e.variant||'')+'</span><span class="a num">'+e.amount+' '+esc(e.currency)+'</span></li>';
-      }).join('')+'</ul>';
-    }
-    var anyPrice = eg.length || ot.length;
-    var dates = anyPrice
+    var vs=(p.variants||[]).slice().sort(function(a,b){ if(a.storage==null) return 1; if(b.storage==null) return -1; return a.storage-b.storage; });
+    var priced=vs.filter(function(v){return v.price!=null;});
+    var priceHTML='<div class="ph">نسخ التخزين والرام</div>';
+    if(vs.length){
+      priceHTML+='<table class="vtable"><thead><tr><th>التخزين</th><th>الرام</th><th>السعر</th></tr></thead><tbody>'
+        +vs.map(function(v){
+          var st=v.storage?(v.storage>=1024?(v.storage/1024)+' تيرا':v.storage+' جيجا'):'—';
+          return '<tr><td>'+st+'</td><td>'+(v.ram?v.ram+' جيجا':'—')+'</td><td class="'+(v.price!=null?'p':'na')+'">'
+            +(v.price!=null?v.price+' '+esc(v.currency||''):'مفيش سعر منشور')+'</td></tr>';}).join('')
+        +'</tbody></table>';
+    } else { priceHTML+='<div class="nop">مفيش نسخ منشورة للموبايل ده.</div>'; }
+    var dates = priced.length
       ? 'آخر تحديث للسعر عند المصدر: '+(p.price_updated?esc(dmy(p.price_updated)):'غير مذكور')+'<br>قرأناه في: '+esc(dmy(p.read_date))
       : 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في '+esc(dmy(p.read_date));
-    priceHTML+='<div class="dates">'+dates+'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر ↗</a></div>';
+    priceHTML+='<div class="dates">'+dates+'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a></div>';
 
     var specsHTML=p.sections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){
@@ -61,12 +52,13 @@
       ? '<section class="sec" style="margin-top:12px"><h3>خصائص سايبها المصدر من غير قيمة</h3><div style="padding:8px 10px" class="empties">'+p.empty_fields.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'<div style="margin-top:6px">المصدر سايب الخانات دي فاضية، فمفيش هنا أي تأكيد إن الموبايل بيدعمها أو لأ.</div></div></section>'
       : '';
 
+    CURRENT=p.slug;
     box.innerHTML=
-      '<div class="phead"><h1>'+esc(p.name)+'</h1><div class="sub">'
+      '<div class="phead"><img id="hero" src="'+(PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg'))+'" onerror="this.onerror=null;this.src=\'data/img/dark/'+p.slug+'.svg\'"><div><h1>'+esc(p.name)+'</h1><div class="sub">'
       +'<span>'+esc(p.brand)+'</span><span>·</span><span>أعلن عنه '+fmtDate(p.announced)+'</span>'
       +(p.status?'<span>·</span><span>'+esc(p.status)+'</span>':'')
       +(p.fiveg?'<span class="tag g5">5G</span>':'')
-      +'</div></div>'
+      +'</div></div></div>'
       +'<div class="pgrid">'
       +'<div><div class="box"><h2>باختصار</h2><p class="summary">'+esc(p.summary||'')+'</p></div>'
       +'<div class="specs" style="margin-top:12px">'+specsHTML+'</div>'+empt+'</div>'

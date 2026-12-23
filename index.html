@@ -1,90 +1,40 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دليل الموبايلات — أسعار ومواصفات 2025 و2026</title>
-<meta name="description" content="كل موبايل نزل من يناير 2025 لآخر 2026: المواصفات كاملة والسعر كما هو منشور، مع تاريخ قراءة السعر ورابط المصدر.">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-</head>
-<body>
+<title>دليل الموبايلات — أسعار ومواصفات 2025–2026</title>
+<meta name="description" content="كتالوج موبايلات 2025 و2026: صورة، نسخ التخزين والرام بسعر كل نسخة، ومواصفات كاملة.">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg" type="image/svg+xml">
+</head><body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="index.html">دليل <span>الموبايلات</span></a>
+  <a class="logo" href="index.html">دليل الموبايلات</a>
   <nav><a href="index.html" class="on">كل الموبايلات</a><a href="compare.html">مقارنة</a></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="ابحث باسم الموبايل أو الماركة…" autocomplete="off"></div>
+  <button class="fbtn" id="fbtn">الفلاتر</button>
   <span class="meta" id="topMeta"></span>
 </div></header>
-
 <div class="wrap layout">
-  <aside class="filters" id="filters">
-    <div class="fgroup">
-      <h3>بحث</h3>
-      <input type="search" id="q" placeholder="اسم الموبايل أو الماركة…" autocomplete="off">
-    </div>
-    <div class="fgroup">
-      <h3>الماركة</h3>
-      <div id="brandFilter"></div>
-    </div>
-    <div class="fgroup">
-      <h3>سنة الإعلان</h3>
-      <div id="yearFilter"></div>
-    </div>
-    <div class="fgroup">
-      <h3>الشبكة</h3>
-      <label class="frow"><input type="checkbox" id="f5g"> يدعم 5G بس</label>
-    </div>
-    <div class="fgroup">
-      <h3>السعر بالجنيه</h3>
-      <div class="range"><input type="number" id="pmin" placeholder="من" inputmode="numeric"><input type="number" id="pmax" placeholder="لـ" inputmode="numeric"></div>
-      <div class="quick" id="quickPrice"></div>
-      <label class="frow" style="margin-top:6px"><input type="checkbox" id="fnop"> اللي من غير سعر مصري</label>
-    </div>
-    <div class="fgroup">
-      <h3>الرام</h3>
-      <div id="ramFilter"></div>
-    </div>
-    <div class="fgroup">
-      <h3>التخزين</h3>
-      <div id="storFilter"></div>
-    </div>
-    <div class="fgroup" style="border-top:1px solid var(--line);padding-top:10px">
-      <button class="btn ghost sm" id="reset" style="width:100%">صفّر الفلاتر</button>
-    </div>
+  <aside class="side">
+    <div class="sblock"><h3>الماركات</h3><div id="brandList"></div></div>
+    <div class="sblock"><h3>سنة الإعلان</h3><div id="yearList"></div></div>
+    <div class="sblock"><h3>الشبكة</h3><div id="netList"></div></div>
+    <div class="sblock"><h3>السعر يبدأ من</h3><div id="priceList"></div></div>
+    <div class="sblock"><h3>الرام</h3><div id="ramList"></div></div>
+    <div class="sblock"><h3>التخزين</h3><div id="storList"></div></div>
+    <div class="sblock"><button class="reset" id="reset">صفّر الفلاتر</button></div>
   </aside>
-
   <main>
-    <div class="strip" id="brandStrip"></div>
-    <div id="newBlock">
-      <div class="blockhead"><h2 id="newTitle">جديد الشهر</h2><span class="sub" id="newSub"></span></div>
-      <div class="newrow" id="newRow"></div>
-    </div>
-    <div class="resultsHead">
-      <h1>النتايج</h1><span class="cnt" id="cnt"></span>
-      <span class="spacer"></span>
-      <button class="btn ghost sm mobonly" id="toggleFilters">الفلاتر</button>
-      <select id="sort">
-        <option value="new">الأحدث إعلانًا</option>
-        <option value="cheap">الأرخص سعرًا</option>
-        <option value="exp">الأغلى سعرًا</option>
-        <option value="az">الاسم أ – ي</option>
-      </select>
-    </div>
-    <div class="list" id="list"></div>
-    <div class="empty" id="empty" hidden>مفيش موبايل مطابق للفلاتر دي. جرّب تشيل حاجة.</div>
+    <section class="sec-new">
+      <div class="sechead"><h2>أحدث الإضافات</h2><span class="sub" id="newSub"></span></div>
+      <div class="grid" id="newGrid"></div>
+    </section>
+    <section>
+      <div class="sechead"><h2>كل الموبايلات</h2><span class="sub"><b id="cnt"></b> موبايل</span>
+        <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option></select>
+      </div>
+      <div class="grid" id="list"></div>
+    </section>
     <footer>
-      الأسعار والمواصفات من موقع <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، والصفحة دي بتعرضها زي ما هي بالسعر اللي هو ناشره. تاريخ قراءة الأسعار: <span id="readDate"></span>.
-      السعر بيفضل ثابت لغاية ما المصدر يحدّثه، وكل صفحة موبايل فيها رابط الصفحة الأصلية وتاريخ آخر تحديث للسعر عندهم.
-      الموقع مستقل ومش تابع لموبيزل.
+      المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. الصور من صفحات الشركات الرسمية. آخر قراءة: <span id="readDate"></span>.
     </footer>
   </main>
 </div>
-
-<div class="cmpbar" id="cmpbar" hidden><div class="wrap">
-  <div class="names" id="cmpNames"></div>
-  <button class="btn sm" id="cmpGo">قارن</button>
-  <button class="btn ghost sm" id="cmpClear">فضّي</button>
-</div></div>
-
-<script src="app.js"></script>
-</body>
-</html>
+<script src="app.js"></script></body></html>

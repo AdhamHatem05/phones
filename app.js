@@ -211,6 +211,8 @@
     }).join('');
   }
 
+  initFilters();
+
   fetch('data/meta.json').then(function(r){return r.json();}).then(function(m){
     meta=m;
     document.getElementById('topMeta').textContent=m.count+' موبايل · الأسعار مقروءة في '+fmtDate(m.read_date);
@@ -219,7 +221,7 @@
   }).then(function(r){return r.json();}).then(function(d){
     data=d;
     fillBrandFilter(); years(); fillSimple('ramFilter','ram_gb','ram'); fillSimple('storFilter','storage_gb','stor');
-    initFilters(); newRow(); render(); paintCmp();
+    newRow(); render(); paintCmp();
     if(window.innerWidth<900){ document.getElementById('filters').classList.add('hide'); }
   });
 })();

@@ -277,3 +277,145 @@ footer a{color:var(--red2)}
 @media(max-width:640px){.kpis{width:100%}.kpi{flex:1 1 0;padding:5px 6px;min-width:0}.kpi b{font-size:13px}.kpi span{font-size:8.5px}}
 .kpi span i.u{font-style:normal}
 @media(max-width:640px){.kpi span i.u{display:none}}
+
+/* ================= الحركة: تفاعل سريع مع كل ضغطة ================= */
+:root{--e:cubic-bezier(.22,.86,.28,1);--t1:.14s;--t2:.26s}
+html{scroll-behavior:smooth}
+a,button,summary,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#years,#fams,#allsec,#secNew{scroll-margin-top:58px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* --- دخول العناصر --- */
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes sideslide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes barfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* كروت الموبايل: أول صفوف بس بتدخل متتابعة، الباقي بيظهر على طول (أسرع على الموبايل) */
+.grid>.item{animation:rise var(--t2) var(--e) backwards}
+.grid>.item:nth-child(2){animation-delay:16ms}
+.grid>.item:nth-child(3){animation-delay:32ms}
+.grid>.item:nth-child(4){animation-delay:48ms}
+.grid>.item:nth-child(5){animation-delay:64ms}
+.grid>.item:nth-child(6){animation-delay:80ms}
+.grid>.item:nth-child(7){animation-delay:96ms}
+.grid>.item:nth-child(8){animation-delay:112ms}
+.grid>.item:nth-child(9){animation-delay:128ms}
+.grid>.item:nth-child(10){animation-delay:144ms}
+.grid>.item:nth-child(11){animation-delay:160ms}
+.grid>.item:nth-child(12){animation-delay:176ms}
+.grid>.item:nth-child(13){animation-delay:192ms}
+.grid>.item:nth-child(14){animation-delay:208ms}
+.grid>.item:nth-child(n+15){animation:none}
+
+.famgrid>.famcard{animation:rise var(--t2) var(--e) backwards}
+.famgrid>.famcard:nth-child(2){animation-delay:18ms}
+.famgrid>.famcard:nth-child(3){animation-delay:36ms}
+.famgrid>.famcard:nth-child(4){animation-delay:54ms}
+.famgrid>.famcard:nth-child(5){animation-delay:72ms}
+.famgrid>.famcard:nth-child(6){animation-delay:90ms}
+.famgrid>.famcard:nth-child(7){animation-delay:108ms}
+.famgrid>.famcard:nth-child(8){animation-delay:126ms}
+.famgrid>.famcard:nth-child(9){animation-delay:144ms}
+.famgrid>.famcard:nth-child(10){animation-delay:162ms}
+.famgrid>.famcard:nth-child(n+11){animation:none}
+.famcard .frow{animation:rise .2s var(--e) backwards}
+.famcard .frow:nth-child(3){animation-delay:40ms}
+.famcard .frow:nth-child(4){animation-delay:80ms}
+
+.newstrip>.nrow{animation:sideslide .22s var(--e) backwards}
+.newstrip>.nrow:nth-child(2){animation-delay:22ms}
+.newstrip>.nrow:nth-child(3){animation-delay:44ms}
+.newstrip>.nrow:nth-child(4){animation-delay:66ms}
+.newstrip>.nrow:nth-child(5){animation-delay:88ms}
+.newstrip>.nrow:nth-child(6){animation-delay:110ms}
+
+.statbar>div{animation:fadein .22s linear backwards}
+.statbar>div:nth-child(2){animation-delay:40ms}
+.statbar>div:nth-child(3){animation-delay:80ms}
+.statbar>div:nth-child(4){animation-delay:120ms}
+.statbar>div:nth-child(5){animation-delay:160ms}
+.statbar>div:nth-child(6){animation-delay:200ms}
+
+.sechead,.sechead2,.yrh{animation:fadein .24s var(--e) backwards}
+.yrsec{animation:rise .24s var(--e) backwards}
+.yrsec+.yrsec{animation-delay:60ms}
+.sh{animation:rise .26s var(--e) backwards}
+.kpis>.kpi{animation:fadein .24s linear backwards}
+.kpis>.kpi:nth-child(2){animation-delay:50ms}
+.kpis>.kpi:nth-child(3){animation-delay:100ms}
+.kpis>.kpi:nth-child(4){animation-delay:150ms}
+.kpis>.kpi:nth-child(5){animation-delay:200ms}
+.kpis>.kpi:nth-child(6){animation-delay:250ms}
+.chips a{animation:fadein .22s linear backwards}
+.chips a:nth-child(2){animation-delay:40ms}
+.chips a:nth-child(3){animation-delay:70ms}
+.chips a:nth-child(4){animation-delay:100ms}
+.chips a:nth-child(5){animation-delay:130ms}
+.chips a:nth-child(6){animation-delay:160ms}
+.chips a:nth-child(n+7){animation-delay:190ms}
+.alld[open]>.grid,.alld[open]>.allbar{animation:rise .22s var(--e) backwards}
+
+/* صفحة الموبايل */
+.phead{animation:rise .26s var(--e) backwards}
+.rv{animation:rise .3s var(--e) 40ms backwards}
+.pgrid>.box,.price{animation:rise .28s var(--e) 80ms backwards}
+.specs>.sec{animation:fadein .26s linear backwards}
+.specs>.sec:nth-child(2){animation-delay:60ms}
+.specs>.sec:nth-child(3){animation-delay:120ms}
+.specs>.sec:nth-child(4){animation-delay:180ms}
+.specs>.sec:nth-child(n+5){animation-delay:220ms}
+.rvbar i{transform-origin:100% 50%;animation:barfill .55s var(--e) .12s backwards}
+
+/* --- لمسة الضغط: كل عنصر بيتضغط بيرد فورًا --- */
+.item,.famcard,.nrow,.frow,.chips a,.sblock a,.yrh .more,.yrf,.famf,.btn,.reset,.fbtn,.pick .slot,.alld>summary,.sh,.none a{
+  transition:transform var(--t1) var(--e),border-color var(--t1) linear,background-color var(--t1) linear,color var(--t1) linear,box-shadow var(--t1) linear;
+}
+.item:active,.famcard:active,.nrow:active,.frow:active,.chips a:active,.yrf:active,.famf:active,.btn:active,.reset:active,.fbtn:active,.pick .slot:active{transform:scale(.972)}
+.alld>summary:active{transform:scale(.995)}
+.item:active,.famcard:active{border-color:var(--red);background:#1f1d1d}
+.nrow:active,.frow:active,.yrf:active,.famf:active{background:#251917;color:#fff}
+.chips a:active{border-color:var(--red);background:#251917;color:#fff}
+.sblock a:active{background:#251917;color:#fff}
+.btn:active{background:var(--red2)}
+.cover img{transition:transform .3s var(--e)}
+a:active .cover img,.item:active .cover img{transform:scale(1.03)}
+
+/* الشريط الجانبي: العنصر المختار بيدخل بشريط أحمر */
+.sblock a{transition:background-color var(--t1) linear,color var(--t1) linear,border-color var(--t1) linear}
+.sblock a.on{animation:sideslide .24s var(--e) backwards}
+.sblock a:hover{border-inline-start-color:#3a3c41}
+.top nav a{transition:color var(--t1) linear,border-color var(--t1) linear}
+.top nav a:hover{color:#fff;border-bottom-color:#3a3c41}
+.yrh .more:hover,.sechead2 .more:hover{transform:translateX(-3px)}
+
+/* ماوس بس: رفعة خفيفة عند المرور */
+@media(hover:hover) and (pointer:fine){
+  .item:hover{transform:translateY(-2px);box-shadow:0 3px 0 -1px rgba(232,64,47,.35)}
+  .item:hover .cover img{transform:scale(1.045)}
+  .famcard:hover{transform:translateY(-1px)}
+  .nrow:hover,.frow:hover{transform:translateX(-2px)}
+  .chips a:hover{transform:translateY(-1px)}
+  .btn:hover,.reset:hover{transform:translateY(-1px)}
+}
+
+/* --- انتقال بين الصفحات (Chrome): الصفحة الجديدة تطلع لفوق بهدوء --- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtout .16s ease-out both}
+::view-transition-new(root){animation:vtin .22s var(--e) both}
+@keyframes vtout{to{opacity:0;transform:translateY(-6px) scale(.995)}}
+@keyframes vtin{from{opacity:0;transform:translateY(10px)}}
+
+/* --- احترام إعداد تقليل الحركة --- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  .rvbar i{transform:none!important}
+}
+.side.open{animation:rise .22s var(--e) backwards}
+.side.open .sblock{animation:fadein .26s linear backwards}
+.side.open .sblock:nth-child(2){animation-delay:40ms}
+.side.open .sblock:nth-child(3){animation-delay:80ms}
+.side.open .sblock:nth-child(4){animation-delay:120ms}
+.side.open .sblock:nth-child(n+5){animation-delay:150ms}
+.none,.empty{animation:fadein .2s linear backwards}

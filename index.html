@@ -7,7 +7,7 @@
 <header class="top"><div class="wrap">
   <a class="logo" href="index.html">دليل الموبايلات</a>
   <nav><a href="index.html" class="on">كل الموبايلات</a><a href="compare.html">مقارنة</a></nav>
-  <div class="sbox"><input id="q" type="search" placeholder="ابحث باسم الموبايل أو الماركة…" autocomplete="off"></div>
+  <form class="sbox" id="sform" role="search"><input id="q" type="search" enterkeyhint="search" placeholder="ابحث باسم الموبايل أو الماركة…" autocomplete="off" aria-label="بحث"></form>
   <button class="fbtn" id="fbtn">الفلاتر</button>
   <span class="meta" id="topMeta"></span>
 </div></header>
@@ -28,12 +28,12 @@
     </section>
     <section>
       <div class="sechead"><h2>كل الموبايلات</h2><span class="sub"><b id="cnt"></b> موبايل</span>
-        <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option></select>
+        <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
       </div>
       <div class="grid" id="list"></div>
     </section>
     <footer>
-      المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. الصور من صفحات الشركات الرسمية. آخر قراءة: <span id="readDate"></span>.
+      المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. التقييمات تقييم تحريري من نفس المواصفات دي، مش تقييمات مستخدمين. الصور من صفحات الشركات الرسمية. آخر قراءة: <span id="readDate"></span>.
     </footer>
   </main>
 </div>

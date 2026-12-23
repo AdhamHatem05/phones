@@ -185,7 +185,7 @@
         '<h2>١. اعمل توكن من GitHub — مرة واحدة بس</h2>' +
         '<ol class="steps">' +
           '<li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة التوكنات</a> واختار <b>Fine-grained token</b>.</li>' +
-          '<li>اسم التوكن <code>phones-admin</code>، ومدة الصلاحية سنة.</li>' +
+          '<li>اسم التوكن <code>phones-admin</code>، ومدة الصلاحية <b>30 يوم</b>.</li>' +
           '<li>اختار الريبو اللي هيشتغل عليه التوكن:' +
             '<span class="path" dir="ltr"><b>Repository access</b> ← Only select repositories ← ' + OWNER + '/' + REPO + '</span></li>' +
           '<li>ادّي التوكن صلاحية الكتابة، وسيب أي صلاحية تانية زي ما هي:' +
@@ -199,6 +199,9 @@
         '<div class="frow"><input id="tok" type="password" class="wide ltr" autocomplete="off" spellcheck="false" dir="ltr" placeholder="github_pat_…" aria-label="توكن GitHub"></div>' +
         '<div class="frow"><button class="btn" id="connect">احفظ واتأكد</button><button class="btn ghost" id="reveal">شوفه</button></div>' +
         '<p class="hint">التوكن بيتخزن في المتصفح ده بس، ومش بيتبعت لأي حتة غير GitHub. لو مسحت بيانات المتصفح هتحتاج تلصقه تاني.</p>' +
+        '<p class="hint">ولو حبيت تلغيه في أي وقت، ده من GitHub:</p>' +
+        '<span class="path" dir="ltr">Settings ← Developer settings ← Personal access tokens</span>' +
+        '<p class="hint">ولو لغيت التوكن، الحفظ بيقف على طول.</p>' +
       '</section>';
     $('connect').onclick = function () { connect($('tok').value); };
     $('reveal').onclick = function () {
@@ -236,6 +239,8 @@
     var ok = S.ok ? '<div class="anote good">اتحفظ ونزل على GitHub. الكوميت <a href="https://github.com/' + OWNER + '/' + REPO + '/commit/' + esc(S.ok) + '" target="_blank" rel="noopener">' + esc(S.ok.slice(0, 7)) + '</a> — الموقع بيتحدث خلال دقيقة–دقيقتين.</div>' : '';
     app.innerHTML =
       '<div class="ahead"><h1>الموبايلات</h1><p class="lead">' + S.idx.length + ' موبايل. دوس على أي واحد تعدّل سعره أو مواصفاته.</p></div>'
+      + '<div class="atokbar"><span><span class="dot on"></span>التوكن محفوظ على المتصفح ده — الحفظ شغال</span>'
+      + '<button class="del" id="logoutTop">امسح التوكن من المتصفح</button></div>'
       + ok
       + '<div class="admbar">' +
           '<input id="aq" type="search" placeholder="ابحث باسم الموبايل أو الماركة…" value="' + esc(S.q) + '" aria-label="بحث">' +
@@ -260,10 +265,12 @@
         return '<a class="arow" href="#/p/' + encodeURIComponent(p.slug) + '"><span class="an">' + esc(p.name) + '<i>' + esc(p.brand) + ' · ' + esc(p.announced || '') + '</i></span><span class="ap num">' + (p.price_egp_min == null ? 'مفيش سعر' : p.price_egp_min + ' جنية') + '</span></a>';
       }).join('');
     });
-    $('logout').onclick = function () {
+    function doLogout() {
       if (!confirm('تمسح التوكن من المتصفح ده؟ هتحتاج تلصقه تاني عشان تحفظ.')) return;
-      dropToken(); S.token = ''; S.verified = false; render();
-    };
+      dropToken(); S.token = ''; S.verified = false; S.ok = null; render();
+    }
+    $('logout').onclick = doLogout;
+    $('logoutTop').onclick = doLogout;
   }
 
   /* ---------------- فتح موبايل / جهاز جديد ---------------- */

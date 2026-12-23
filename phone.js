@@ -45,7 +45,11 @@
         return '<li><span class="v">'+esc(where.replace(/[:\-–]\s*$/,''))+' · '+esc(e.variant||'')+'</span><span class="a num">'+e.amount+' '+esc(e.currency)+'</span></li>';
       }).join('')+'</ul>';
     }
-    priceHTML+='<div class="dates">آخر تحديث للسعر عند المصدر: '+(p.price_updated?esc(dmy(p.price_updated)):'غير مذكور')+'<br>قرأناه في: '+esc(dmy(p.read_date))+'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر ↗</a></div>';
+    var anyPrice = eg.length || ot.length;
+    var dates = anyPrice
+      ? 'آخر تحديث للسعر عند المصدر: '+(p.price_updated?esc(dmy(p.price_updated)):'غير مذكور')+'<br>قرأناه في: '+esc(dmy(p.read_date))
+      : 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في '+esc(dmy(p.read_date));
+    priceHTML+='<div class="dates">'+dates+'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر ↗</a></div>';
 
     var specsHTML=p.sections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){

@@ -38,7 +38,9 @@
   function paint(p){
     document.title=p.name+' — المواصفات والسعر | دليل الموبايلات';
     PNAME=p.name; CURRENT=p.slug; setCrumb();
-    var src=document.getElementById('srcLink'); src.href=p.url;
+    var src=document.getElementById('srcLink');
+    if(p.url){ src.href=p.url; }
+    else{ var sl=document.getElementById('srcLine'); if(sl) sl.textContent='المواصفات والسعر مدخّلة يدويًا في الدليل، من غير صفحة مصدر.'; }
 
     var vs=(p.variants||[]).slice().sort(function(a,b){ if(a.storage==null) return 1; if(b.storage==null) return -1; return a.storage-b.storage; });
     var priced=vs.filter(function(v){return v.price!=null;});
@@ -54,7 +56,8 @@
     var dates = priced.length
       ? 'آخر تحديث للسعر عند المصدر: '+(p.price_updated?esc(dmy(p.price_updated)):'غير مذكور')+'<br>قرأناه في: '+esc(dmy(p.read_date))
       : 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في '+esc(dmy(p.read_date));
-    priceHTML+='<div class="dates">'+dates+'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a></div>';
+    if(p.edited_at) dates+='<br>فيه تعديلات من إدارة الموقع بتاريخ '+esc(dmy(p.edited_at))+'، مش منقولة من المصدر.';
+    priceHTML+='<div class="dates">'+dates+(p.url?'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a>':'')+'</div>';
 
     var specsHTML=p.sections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){

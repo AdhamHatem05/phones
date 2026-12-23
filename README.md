@@ -25,10 +25,36 @@ data/phones/*.json      تفاصيل كل موبايل
 data/meta.json          إحصائيات وتاريخ القراءة
 data/reviews.json       التقييم التحريري لكل موبايل (بيتولد من build/reviews.py)
 data/families.json      عائلات الموديلات (بيتولد من build/families.py)
+build/index.py          بيبني data/index.json من ملفات data/phones/*.json
+build/meta.py           بيبني data/meta.json (إحصائيات وعدد الموبايلات وتاريخ القراءة)
 build/reviews.py        بيبني data/reviews.json من مواصفات data/phones/*.json
 build/families.py       بيبني data/families.json ويحط fam في data/index.json
 build/pages.py          بيولّد صفحات year/ و family/ من data/families.json
+admin/                  لوحة الإدارة: تعديل الأسعار والمواصفات وإضافة جهاز، والحفظ على GitHub
+.github/workflows/      بناء تلقائي للملفات المشتقة بعد أي تعديل في data/phones
 ```
+
+## لوحة الإدارة
+
+الصفحة: https://adhamhatem05.github.io/phones/admin/
+
+بتفتح من أي جهاز، وبتخلي صاحب الموقع يعدّل بنفسه: السعر، المواصفات، الصورة، أو يضيف جهاز جديد.
+الحفظ بيروح على GitHub على طول (كوميت واحد لكل حفظ)، والموقع بيتحدث بعدها بدقيقة أو دقيقتين.
+
+**مين يقدر يحفظ؟** محدش غير اللي لاصق توكن GitHub بتاعه في المتصفح. التوكن بيتخزن في
+`localStorage` على المتصفح ده بس: مش في كود الموقع، مش في الريبو، ومش بيتبعت لأي حاجة غير
+`api.github.com`. أي حد تاني يفتح الصفحة بيشوف شاشة الربط وبس، ومش قادر يعمل أي تعديل.
+
+الخطوات مرة واحدة: توكن Fine-grained من GitHub بصلاحية **Contents: Read and write** على
+ريبو `AdhamHatem05/phones` بس، وبيتلصق في شاشة الربط.
+
+**البناء بعد الحفظ:** التعديل بيكتب `data/phones/<slug>.json` و `data/index.json`، وبعدها
+`.github/workflows/rebuild.yml` بيشغّل `build/index.py` و `meta.py` و `families.py` و
+`reviews.py` و `pages.py` وبيعمل كوميت بالملفات المشتقة، فالتقييم والعائلات وصفحات الأقسام
+بتفضل متظبطة مع أي جهاز جديد.
+
+**أمانة العرض:** أي تعديل يدوي بيتحطّ عليه `edited_at`، وصفحة الموبايل بتقول إن فيه تعديلات
+من إدارة الموقع مش منقولة من المصدر، عشان الصفحة متبقاش بتقول حاجة مش حقيقية.
 
 ## عائلات الموديلات
 

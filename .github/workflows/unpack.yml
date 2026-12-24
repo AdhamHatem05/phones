@@ -1,0 +1,35 @@
+name: فك صور الموبايلات الشفافة
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cutouts.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: فك الصور إلى img/photos
+        run: |
+          python3 - <<'PY'
+          import json, base64, os
+          if not os.path.exists('cutouts.json'):
+              print('no payload')
+              raise SystemExit(0)
+          data = json.load(open('cutouts.json'))['images']
+          os.makedirs('img/photos', exist_ok=True)
+          for slug, b64 in data.items():
+              open('img/photos/%s.webp' % slug, 'wb').write(base64.b64decode(b64))
+          print('wrote', len(data))
+          PY
+      - name: حفظ الكوميت
+        run: |
+          git config user.name "phones-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q cutouts.json .github/workflows/unpack.yml
+          git add img/photos
+          git commit -m "صور الموبايلات بخلفية شفافة"
+          git push || (git pull --rebase --autostash && git push)

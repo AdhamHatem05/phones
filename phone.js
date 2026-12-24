@@ -1,6 +1,6 @@
 (function(){
   var PHOTOS={},REVIEWS=null,CURRENT=null,PNAME='',FAM={},P=null;
-  fetch('data/families.json').then(function(r){return r.json();}).then(function(d){
+  fetch('data/families.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
     ((d&&d.families)||[]).forEach(function(f){(f.slugs||[]).forEach(function(s){FAM[s]=f;});});
     if(CURRENT) setCrumb();
     if(CURRENT&&P) seo(P);
@@ -60,8 +60,8 @@
     if(!s){ s=document.createElement('script'); s.type='application/ld+json'; s.id='ld-json'; document.head.appendChild(s); }
     s.textContent=JSON.stringify(ld);
   }
-  fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}if(CURRENT&&P) seo(P);}).catch(function(){});
-  fetch('data/reviews.json').then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
+  fetch('data/photos.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}if(CURRENT&&P) seo(P);}).catch(function(){});
+  fetch('data/reviews.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0]; }
   function dmy(s){ if(!s) return ''; var p=s.split('-'); return p[2]+'-'+p[1]+'-'+p[0]; }
@@ -74,7 +74,7 @@
   var slug=new URLSearchParams(location.search).get('p');
   var box=document.getElementById('page');
 
-  fetch('data/meta.json').then(function(r){return r.json();}).then(function(m){
+  fetch('data/meta.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(m){
     document.getElementById('topMeta').textContent=m.count+' موبايل · الأسعار مقروءة في '+fmtDate(m.read_date);
   });
 

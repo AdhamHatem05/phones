@@ -604,3 +604,37 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
   .pk .v{font-size:10.5px;padding:1px 0}
   .pk-in{height:calc(100dvh - 40px)}
 }
+
+/* ---------- سكشن «قادم»: بادج واضح، سعر غير معروف، مصدر مكتوب ---------- */
+.item.coming .cover{position:relative}
+.cbadge{position:absolute;inset-block-start:6px;inset-inline-start:6px;background:var(--press);color:var(--warn);border:1px solid var(--badline);border-radius:3px;font-size:9.5px;font-weight:700;padding:1px 5px;line-height:1.5;letter-spacing:.2px}
+.item.coming .title{color:var(--soft)}
+.item.coming .v b.dt{color:var(--muted);font-weight:400;font-size:10.5px}
+.foot .ctag{color:var(--warn);border:1px solid var(--badline);background:var(--press);padding:0 4px;border-radius:2px;font-size:9.5px}
+.v.usdnote span{color:var(--warn);font-size:10px}
+.cnote{color:var(--muted);font-size:11.5px;margin:0 0 10px;line-height:1.75}
+.cnote a{color:var(--red2)}
+.crules{margin:6px 0 10px;padding-inline-start:18px;color:var(--muted);font-size:11.5px;line-height:1.9}
+.crules b{color:var(--soft)}
+.srclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.srclist .src{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
+.srclist .src:hover{border-color:var(--lineh);color:inherit}
+.srclist .src b{color:var(--strong);font-size:11.5px}
+.srclist .src span{color:var(--muted);font-size:11px}
+.srclist .src i{color:var(--dim);font-size:10px;font-style:normal}
+.pk-price.usd{color:var(--warn)}
+.pk .br.usd b{color:var(--warn)}
+/* صفحة موبايل «قادم» */
+.cbanner{background:var(--badbg);border:1px solid var(--badline);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.cbanner h2{margin:0 0 4px;font-size:12px;color:var(--warn)}
+.cbanner p{margin:0;color:var(--soft);font-size:11.5px;line-height:1.8}
+.cbanner .srcs{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.cbanner .srcs a{font-size:11px;color:var(--red2);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.cbadge.big{position:static;display:inline-block;margin-inline-end:6px;font-size:10.5px}
+.usdbox{background:var(--press);border:1px solid var(--badline);border-radius:8px;padding:10px 12px}
+.usdbox .amt{font-size:18px;font-weight:700;color:var(--warn);font-variant-numeric:tabular-nums}
+.usdbox .lbl{font-size:11px;color:var(--soft);margin-bottom:2px}
+.usdbox .note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.7}
+.usdbox a{color:var(--red2);font-size:11px}
+/* سطر التسريبات في كارت «قادم»: سطرين بالكتير */
+.item.coming .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}

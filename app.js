@@ -37,6 +37,7 @@
     var sub=$('mastSub');
     if(sub) sub.innerHTML='من '+esc(DL.ym(years[0]+'-01'))+' لآخر '+esc(DL.ym(years[years.length-1]+'-12'))
       +' · <b>'+priced+'</b> موبايل بسعر مصري منشور، والباقي بمواصفاته'
+      +(DL.coming.length?' · <b>'+DL.coming.length+'</b> موبايلات في سكشن «قادم» لسه ما نزلتش':'')
       +' · الأسعار من موبيزل، آخر قراءة <b>'+DL.fd(DL.meta.read_date)+'</b>';
   }
 
@@ -144,10 +145,19 @@
     }).join('');
   }
 
+  /* ---------- سكشن «قادم»: موبايلات لسه ما اتعلهنش رسميًا ---------- */
+  function buildComing(){
+    var host=$('comingGrid'); if(!host) return;
+    if(!DL.coming.length){ var sec=$('coming'); if(sec) sec.style.display='none'; return; }
+    host.innerHTML=DL.coming.map(function(p){return DL.comingCard(p);}).join('');
+    var sub=$('comingSub');
+    if(sub) sub.textContent=DL.coming.length+' موبايل · مواصفات من تسريبات بمصادرها · مفيش أسعار مخترعة';
+  }
+
   /* ---------- الفلترة ---------- */
   function render(){
     var f=filtering();
-    ['mast','front','secNew','years','fams','allsec'].forEach(function(id){var n=$(id);if(n) n.style.display=f?'none':'';});
+    ['mast','front','coming','secNew','years','fams','allsec'].forEach(function(id){var n=$(id);if(n) n.style.display=f?'none':'';});
     $('results').style.display=f?'':'none';
     var rows=sortRows(DL.data.filter(match));
     if(f){
@@ -226,7 +236,7 @@
   DL.load().then(function(){
     $('topMeta').textContent=DL.data.length+' موبايل · أسعار '+DL.fd(DL.meta.read_date);
     var rd=$('readDate'); if(rd) rd.textContent=DL.fd(DL.meta.read_date);
-    buildMast(); buildFront(); buildNewest(); buildYears(); buildFamilies(); buildSide(); render();
+    buildMast(); buildFront(); buildComing(); buildNewest(); buildYears(); buildFamilies(); buildSide(); render();
 
     var fb=$('fbtn');
     if(fb) fb.onclick=function(){document.querySelector('.side').classList.toggle('open');};

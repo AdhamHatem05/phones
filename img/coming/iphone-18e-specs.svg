@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<rect x="70" y="26" width="60" height="140" rx="11" fill="none" stroke="#6b6f76" stroke-width="2.5"/>
+<rect x="77" y="40" width="46" height="104" rx="3" fill="none" stroke="#4a4e55" stroke-width="1.5"/>
+<circle cx="100" cy="154" r="4.5" fill="none" stroke="#4a4e55" stroke-width="1.5"/>
+<text x="100" y="184" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#8a8f98">صورة توضيحية من الموقع</text>
+</svg>

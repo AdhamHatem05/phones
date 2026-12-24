@@ -44,6 +44,10 @@
       if(p.status==='متاح للبيع'){ offer.availability='https://schema.org/InStock'; }
       else if(p.status&&p.status.indexOf('قريب')===0){ offer.availability='https://schema.org/PreOrder'; }
       product.offers=offer;
+    } else if(p.price_usd&&p.price_usd.amount!=null){
+      /* السعر الأمريكي بيتعلن كدولار صريح، مش جنيه */
+      product.offers={'@type':'Offer','price':String(p.price_usd.amount),'priceCurrency':'USD',
+        'url':p.price_usd.source||url};
     }
 
     var crumbs=[{'@type':'ListItem','position':1,'name':'موبايلك','item':SITE}];
@@ -90,7 +94,25 @@
 
     var vs=(p.variants||[]).slice().sort(function(a,b){ if(a.storage==null) return 1; if(b.storage==null) return -1; return a.storage-b.storage; });
     var priced=vs.filter(function(v){return v.price!=null;});
-    var priceHTML='<div class="ph">نسخ التخزين والرام</div>';
+    var usd=p.price_usd&&p.price_usd.amount!=null?p.price_usd:null;
+    var priceHTML='';
+    if(p.coming){
+      priceHTML='<div class="ph">السعر</div>'
+        +'<div class="usdbox"><div class="lbl">السعر الرسمي</div><div class="amt">غير معروف</div>'
+        +'<div class="note">الشركة ما أعلنتش سعر رسمي للموبايل ده لحد دلوقتي، ومفيش رقم متوقع مكتوب هنا عشان مفيش سعر يتقري كأنه حقيقي.</div>'
+        +(p.rumor_updated?'<div class="note">آخر تحديث للتسريبات: '+esc(fmtDate(p.rumor_updated))+'</div>':'')
+        +'</div>'
+        +'<div class="dates">المواصفات فوق من تسريبات منشورة بمصادرها، مش من إعلان رسمي من الشركة.</div>';
+    } else if(usd&&!priced.length){
+      priceHTML='<div class="ph">السعر</div>'
+        +'<div class="usdbox"><div class="lbl">السعر الأمريكي</div>'
+        +'<div class="amt">'+esc('$'+String(usd.amount).replace(/\B(?=(\d{3})+(?!\d))/g,','))+' <i style="font-size:11px;font-weight:400">دولار أمريكي</i></div>'
+        +'<div class="note">ده سعر أمريكي — مش سعر مصري. الموبايل مش متاح رسميًا في مصر، فمفيش سعر جنيه منشور ليه.</div>'
+        +'<div class="note"><a href="'+esc(usd.source||'')+'" target="_blank" rel="nofollow noopener">صفحة السعر عند '+esc(usd.source_label||'المصدر')+'</a>'
+        +(usd.read_date?' · قرأناه في '+esc(fmtDate(usd.read_date)):'')+'</div></div>'
+        +'<div class="dates">'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة المواصفات عند المصدر</a>':'')+'</div>';
+    } else {
+    priceHTML='<div class="ph">نسخ التخزين والرام</div>';
     if(vs.length){
       priceHTML+='<table class="vtable"><thead><tr><th>التخزين</th><th>الرام</th><th>السعر</th></tr></thead><tbody>'
         +vs.map(function(v){
@@ -104,6 +126,7 @@
       : 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في '+esc(dmy(p.read_date));
     if(p.edited_at) dates+='<br>فيه تعديلات من إدارة الموقع بتاريخ '+esc(dmy(p.edited_at))+'، مش منقولة من المصدر.';
     priceHTML+='<div class="dates">'+dates+(p.url?'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a>':'')+'</div>';
+    }
 
     var specsHTML=p.sections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){
@@ -116,24 +139,43 @@
       : '';
 
     CURRENT=p.slug;
+    var subLine = p.coming
+      ? ('<span>'+esc(p.brand)+'</span><span>·</span><span class="cbadge big">'+esc(p.badge||'غير معلن رسميًا')+'</span>'
+         +(p.rumor_updated?'<span>آخر تحديث للتسريبات '+fmtDate(p.rumor_updated)+'</span>':'')
+         +(p.status?'<span>·</span><span>'+esc(p.status)+'</span>':''))
+      : ('<span>'+esc(p.brand)+'</span>'
+         +(p.announced?'<span>·</span><span>أعلن عنه '+fmtDate(p.announced)+'</span>':'')
+         +(p.on_sale?'<span>·</span><span>نزل السوق '+fmtDate(p.on_sale)+'</span>':'')
+         +(p.status?'<span>·</span><span>'+esc(p.status)+'</span>':'')
+         +(p.fiveg?'<span class="tag g5">5G</span>':''));
+    var banner = p.coming
+      ? ('<div class="cbanner"><h2>الصفحة دي مش إعلان رسمي</h2><p>'+esc(p.name)+' لسه ما اتعلهنش رسميًا من الشركة. كل اللي في الصفحة من تسريبات منشورة، ومكتوب مصدرها. المواصفات دي مش مواصفات نهائية، والسعر «غير معروف» لأن الشركة ما نشرتش سعر.</p>'
+         +((p.sources&&p.sources.length)?'<div class="srcs">'+p.sources.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="nofollow noopener">'+esc(x.name)+'</a>';}).join('')+'</div>':'')
+         +'</div>')
+      : '';
     box.innerHTML=
-      '<div class="phead"><img id="hero" src="'+(PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg'))+'" onerror="this.onerror=null;this.src=\'data/img/dark/'+p.slug+'.svg\'"><div><h1>'+esc(p.name)+'</h1><div class="sub">'
-      +'<span>'+esc(p.brand)+'</span><span>·</span><span>أعلن عنه '+fmtDate(p.announced)+'</span>'
-      +(p.status?'<span>·</span><span>'+esc(p.status)+'</span>':'')
-      +(p.fiveg?'<span class="tag g5">5G</span>':'')
+      banner
+      +'<div class="phead"><img id="hero" src="'+(p.img||PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg'))+'" onerror="this.onerror=null;this.src=\'data/img/dark/'+p.slug+'.svg\'"><div><h1>'+esc(p.name)+'</h1><div class="sub">'
+      +subLine
       +'</div></div></div>'
       +'<div id="rv"></div>'
       +'<div class="pgrid">'
       +'<div><div class="box"><h2>باختصار</h2><p class="summary">'+esc(p.summary||'')+'</p></div>'
       +'<div class="specs" style="margin-top:12px">'+specsHTML+'</div>'+empt+'</div>'
       +'<div><div class="price">'+priceHTML+'</div>'
-      +'<div class="actions"><button class="btn sm" id="addCmp">ضيفه للمقارنة</button><a class="btn ghost sm" href="index.html">كل الموبايلات</a></div>'
+      +'<div class="actions">'+(p.coming?'':'<button class="btn sm" id="addCmp">ضيفه للمقارنة</button>')+'<a class="btn ghost sm" href="index.html">كل الموبايلات</a>'
+      +(p.coming?'<a class="btn ghost sm" href="coming.html">كل اللي في «قادم»</a>':'')+'</div>'
+      +((p.coming&&p.sources&&p.sources.length)
+        ?'<div class="box" style="margin-top:12px"><h2>مصادر التسريبات</h2><div class="srclist" style="grid-template-columns:1fr">'
+          +p.sources.map(function(x){return '<a class="src" href="'+esc(x.url)+'" target="_blank" rel="nofollow noopener"><b>'+esc(x.name)+'</b><span>'+esc(x.title||'')+'</span><i>'+esc(x.date||'')+'</i></a>';}).join('')
+          +'</div></div>':'')
       +'<div class="box" style="margin-top:12px"><h2>ملاحظة</h2><div style="font-size:12px;color:var(--muted)">السعر بيتغيّر في السوق، والصفحة دي بتعرض آخر رقم نشره المصدر بالتاريخ اللي فوق. لو الرقم قديم، اتأكد من الصفحة الأصلية قبل الشراء.</div></div>'
       +'</div></div>';
 
     renderReview();
 
     var btn=document.getElementById('addCmp');
+    if(!btn){ paintCmp(); return; }
     var cur=cmpGet();
     if(cur.indexOf(p.slug)>=0){ btn.textContent='موجود في المقارنة'; }
     btn.onclick=function(){

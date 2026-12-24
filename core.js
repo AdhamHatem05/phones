@@ -9,6 +9,17 @@
   /* أرقام الأسعار بفاصل آلاف: 14200 ← 14,200 */
   DL.n=function(v){if(v==null||v===''||isNaN(v)) return '';return String(Math.round(+v)).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
   DL.money=function(v){return v.price==null?'':(DL.n(v.price)+' '+(v.currency||''));};
+  /* العملة: الجنيه هو الافتراضي، والدولار بيتعرض لوحده ومتعلّم إنه مش مصري */
+  DL.isEGP=function(c){return !c||c==='جنية'||c==='جنيه';};
+  DL.usd=function(p){var u=p&&p.price_usd;return (u&&u.amount!=null)?u:null;};
+  DL.usdStr=function(p){var u=DL.usd(p);return u?('$'+DL.n(u.amount)):'';};
+  /* نوع السعر: جنيه / دولار / غير معروف / مفيش */
+  DL.priceKind=function(p){
+    if(DL.priced(p).length) return 'egp';
+    if(DL.usd(p)) return 'usd';
+    if(p.price_unknown) return 'unknown';
+    return 'none';
+  };
   DL.label=function(v){var s='';if(v.storage) s+=(v.storage>=1024?(v.storage/1024)+' تيرا':v.storage+' جيجا');if(v.ram) s+=(s?' / ':'')+v.ram+' رام';return s||'النسخة';};
   DL.variants=function(p){return (p.variants||[]).slice().sort(function(a,b){
       if(a.storage==null&&b.storage==null) return 0;
@@ -17,7 +28,7 @@
   DL.priced=function(p){return (p.variants||[]).filter(function(v){return v.price!=null;});};
   DL.startPrice=function(p){var v=DL.priced(p);return v.length?Math.min.apply(null,v.map(function(x){return x.price;})):null;};
   DL.priceStr=function(p){var v=DL.priced(p);if(!v.length) return '';var min=v[0];v.forEach(function(x){if(x.price<min.price) min=x;});return DL.n(min.price)+' '+(min.currency||'');};
-  DL.img=function(p){return DL.photos[p.slug]||('data/img/dark/'+p.slug+'.svg');};
+  DL.img=function(p){return DL.photos[p.slug]||p.img||('data/img/dark/'+p.slug+'.svg');};
   DL.score=function(p){var s=DL.scores[p.slug];return s==null?null:s;};
   DL.stats=function(list){
     var prices=list.map(DL.startPrice).filter(function(x){return x!=null;});
@@ -50,12 +61,17 @@
     var bat=[p.battery_mah?p.battery_mah+' \u0645\u0644\u0644\u064a':'',p.charge_w?p.charge_w+' \u0648\u0627\u0637':''].filter(Boolean).join(' \u00b7 ');
     var state=(p.status||'')+(p.fiveg?' \u00b7 5G':'');
     function row(k,v,cls){return v?'<span class="br'+(cls?' '+cls:'')+'"><i>'+k+'</i><b>'+DL.esc(v)+'</b></span>':'';}
+    var kind=DL.priceKind(p);
+    var priceTxt = kind==='egp' ? ('\u0645\u0646 '+ps)
+      : kind==='usd' ? ('\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0645\u0631\u064a\u0643\u064a '+DL.usdStr(p))
+      : kind==='unknown' ? '\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641'
+      : '\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631';
     return row('\u0627\u0644\u0634\u0627\u0634\u0629',screen)
       +row('\u0627\u0644\u0645\u0639\u0627\u0644\u062c',p.chipset_short)
       +row('\u0627\u0644\u0630\u0627\u0643\u0631\u0629',mem)
       +row('\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627',p.main_cam_mp?p.main_cam_mp+' \u0645.\u0628':'')
       +row('\u0627\u0644\u0628\u0637\u0627\u0631\u064a\u0629',bat)
-      +row('\u0627\u0644\u0633\u0639\u0631',ps?'\u0645\u0646 '+ps:'\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631','pr'+(ps?'':' na'))
+      +row('\u0627\u0644\u0633\u0639\u0631',priceTxt,'pr'+(kind==='egp'?'':' na')+(kind==='usd'?' usd':''))
       +row('\u0627\u0644\u062a\u0642\u064a\u064a\u0645',sc!=null?sc.toFixed(1)+'/10':'')
       +row('\u0627\u0644\u062d\u0627\u0644\u0629',state);
   };
@@ -78,7 +94,11 @@
       +((DL.reviews[p.slug]&&DL.reviews[p.slug].verdict)?'<div class="pk-verdict">'+DL.esc(DL.reviews[p.slug].verdict)+'</div>':'')
       +((ps&&vs)?'<div class="pk-vers"><div class="pk-vh">\u0627\u0644\u0646\u0633\u062e \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631</div>'+vs+'</div>':'')
       +'<div class="pk-meta">'
-      +(ps?'<span class="pk-price"><i>\u0645\u0646</i>'+DL.esc(ps)+'</span>':'<span class="pk-price na">\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631</span>')
+      +(function(){var k=DL.priceKind(p);
+        if(k==='egp') return '<span class="pk-price"><i>\u0645\u0646</i>'+DL.esc(ps)+'</span>';
+        if(k==='usd') return '<span class="pk-price usd">\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0645\u0631\u064a\u0643\u064a '+DL.esc(DL.usdStr(p))+' <i>\u062f\u0648\u0644\u0627\u0631</i></span>';
+        if(k==='unknown') return '<span class="pk-price na">\u0627\u0644\u0633\u0639\u0631 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641</span>';
+        return '<span class="pk-price na">\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631</span>';})()
       +(sc!=null?'<span class="pk-sc num">'+sc.toFixed(1)+'<i>/10</i></span>':'')
       +'<a class="pk-go" href="'+href+'">\u0627\u0641\u062a\u062d \u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u2190</a>'
       +'</div>'
@@ -92,6 +112,13 @@
       return '<div class="v"><span>'+DL.esc(DL.label(v))+'</span>'+(v.price!=null?'<b class="num">'+DL.money(v)+'</b>':'<b class="na">—</b>')+'</div>';}).join('');
     if(vs.length>3) rows+='<div class="v more">+ '+(vs.length-3)+' نسخة تانية</div>';
     var sc=DL.score(p);
+    var kind=DL.priceKind(p);
+    if(!rows && kind==='usd'){
+      rows='<div class="v"><span>\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0645\u0631\u064a\u0643\u064a</span><b class="num">'+DL.esc(DL.usdStr(p))+'</b></div>'
+        +'<div class="v usdnote"><span>\u062f\u0648\u0644\u0627\u0631 \u2014 \u0645\u0634 \u0633\u0639\u0631 \u0645\u0635\u0631\u064a</span></div>';
+    } else if(!rows && kind==='unknown'){
+      rows='<div class="v"><span>\u0627\u0644\u0633\u0639\u0631</span><b class="na">\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641</b></div>';
+    }
     var href='phone.html?p='+encodeURIComponent(p.slug);
     return '<article class="item'+(opt.cls?' '+opt.cls:'')+'">'
       +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy"></a>'
@@ -102,10 +129,33 @@
       +(sc!=null?'<span class="sc num" title="تقييم الموقع">'+sc.toFixed(1)+'<i>/10</i></span>':'')+'<span class="yr">'+DL.fd(p.announced)+'</span></div>'
       +'</article>';
   };
+  /* كارت «قادم»: بادج واضح، سعر غير معروف، آخر تحديث، والمصدر */
+  DL.comingCard=function(p){
+    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var src=(p.sources&&p.sources[0])?p.sources[0]:null;
+    return '<article class="item coming">'
+      +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true">'
+        +'<img src="'+DL.esc(DL.img(p))+'" alt="" loading="lazy">'
+        +'<span class="cbadge">'+DL.esc(p.badge||'\u063a\u064a\u0631 \u0645\u0639\u0644\u0646 \u0631\u0633\u0645\u064a\u064b\u0627')+'</span>'
+      +'</a>'
+      +'<a class="title" href="'+href+'">'+DL.esc(p.name)+'</a>'
+      +'<div class="sub">'+DL.esc(p.rumor_line||DL.specLine(p))+'</div>'
+      +'<div class="vers">'
+        +'<div class="v"><span>\u0627\u0644\u0633\u0639\u0631</span><b class="na">\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641</b></div>'
+        +(p.rumor_updated?'<div class="v"><span>\u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b</span><b class="dt">'+DL.esc(DL.fd(p.rumor_updated))+'</b></div>':'')
+      +'</div>'
+      +'<div class="foot"><span>'+DL.esc(p.brand)+'</span><span class="ctag">\u0642\u0627\u062f\u0645</span>'
+        +(src?'<span class="yr">'+DL.esc(src.name)+'</span>':'')+'</div>'
+      +'</article>';
+  };
+
   DL.load=function(){
     if(DL._p) return DL._p;
     DL._p=fetch('data/index.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
-      DL.data=d;
+      /* سكشن «قادم» منفصل تمامًا: مش في القايمة ولا الترتيب ولا الفلاتر ولا الإحصائيات */
+      DL.all=d;
+      DL.coming=d.filter(function(p){return p.coming;});
+      DL.data=d.filter(function(p){return !p.coming;});
       return Promise.all([
         fetch('data/photos.json').then(function(r){return r.json();}).catch(function(){return {};}),
         fetch('data/reviews.json').then(function(r){return r.json();}).catch(function(){return {};}),

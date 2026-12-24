@@ -42,23 +42,48 @@
 
   /* لوحة المواصفات اللي بتظهر على الصورة وقت المرور بالماوس.
      بتتبني من نفس بيانات الكارت، مفيش أي طلب شبكة زيادة. */
-  DL.board=function(p){
+  DL.rows=function(p,opt){
+    opt=opt||{};
     var sc=DL.score(p), ps=DL.priceStr(p);
-    var screen=(p.screen_type||'')+(p.screen_inch?(' '+p.screen_inch+'″'):'');
-    var mem=[p.ram_gb?p.ram_gb+' جيجا رام':'',p.storage_gb?(p.storage_gb>=1024?(p.storage_gb/1024)+' تيرا':p.storage_gb+' جيجا'):''].filter(Boolean).join(' / ');
-    var bat=[p.battery_mah?p.battery_mah+' مللي':'',p.charge_w?p.charge_w+' واط':''].filter(Boolean).join(' · ');
-    var state=(p.status||'')+(p.fiveg?' · 5G':'');
+    var screen=(p.screen_type||'')+(p.screen_inch?(' '+p.screen_inch+'\u2033'):'');
+    var mem=[p.ram_gb?p.ram_gb+' \u062c\u064a\u062c\u0627 \u0631\u0627\u0645':'',p.storage_gb?(p.storage_gb>=1024?(p.storage_gb/1024)+' \u062a\u064a\u0631\u0627':p.storage_gb+' \u062c\u064a\u062c\u0627'):''].filter(Boolean).join(' / ');
+    var bat=[p.battery_mah?p.battery_mah+' \u0645\u0644\u0644\u064a':'',p.charge_w?p.charge_w+' \u0648\u0627\u0637':''].filter(Boolean).join(' \u00b7 ');
+    var state=(p.status||'')+(p.fiveg?' \u00b7 5G':'');
     function row(k,v,cls){return v?'<span class="br'+(cls?' '+cls:'')+'"><i>'+k+'</i><b>'+DL.esc(v)+'</b></span>':'';}
-    return '<span class="board" aria-hidden="true">'
-      +row('الشاشة',screen)
-      +row('المعالج',p.chipset_short)
-      +row('الذاكرة',mem)
-      +row('الكاميرا',p.main_cam_mp?p.main_cam_mp+' م.ب':'')
-      +row('البطارية',bat)
-      +row('السعر',ps?'من '+ps:'مفيش سعر منشور','pr'+(ps?'':' na'))
-      +row('التقييم',sc!=null?sc.toFixed(1)+'/10':'')
-      +row('الحالة',state)
-      +'</span>';
+    return row('\u0627\u0644\u0634\u0627\u0634\u0629',screen)
+      +row('\u0627\u0644\u0645\u0639\u0627\u0644\u062c',p.chipset_short)
+      +row('\u0627\u0644\u0630\u0627\u0643\u0631\u0629',mem)
+      +row('\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627',p.main_cam_mp?p.main_cam_mp+' \u0645.\u0628':'')
+      +row('\u0627\u0644\u0628\u0637\u0627\u0631\u064a\u0629',bat)
+      +row('\u0627\u0644\u0633\u0639\u0631',ps?'\u0645\u0646 '+ps:'\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631','pr'+(ps?'':' na'))
+      +row('\u0627\u0644\u062a\u0642\u064a\u064a\u0645',sc!=null?sc.toFixed(1)+'/10':'')
+      +row('\u0627\u0644\u062d\u0627\u0644\u0629',state);
+  };
+
+  /* \u0627\u0644\u0646\u0638\u0631\u0629 \u0627\u0644\u0633\u0631\u064a\u0639\u0629: \u0644\u0648\u062d\u0629 \u0643\u0628\u064a\u0631\u0629 \u0628\u062a\u0627\u062e\u062f \u0645\u0639\u0638\u0645 \u0627\u0644\u0634\u0627\u0634\u0629 */
+  DL.peek=function(p){
+    var sc=DL.score(p), ps=DL.priceStr(p);
+    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var kick=[p.brand,(p.announced||'').slice(0,4),p.fiveg?'5G':''].filter(Boolean).map(function(x){return DL.esc(x);}).join(' \u00b7 ');
+    var allv=DL.variants(p);
+    var vs=allv.slice(0,5).map(function(v){
+      return '<div class="v"><span>'+DL.esc(DL.label(v))+'</span>'+(v.price!=null?'<b class="num">'+DL.money(v)+'</b>':'<b class="na">\u2014</b>')+'</div>';}).join('');
+    if(allv.length>5) vs+='<div class="v more">+ '+(allv.length-5)+' \u0646\u0633\u062e\u0629 \u062a\u0627\u0646\u064a\u0629</div>';
+    return '<div class="pk-media"><img src="'+DL.img(p)+'" alt="'+DL.esc(p.name)+'"></div>'
+      +'<div class="pk-body">'
+      +'<div class="pk-kick">'+kick+'</div>'
+      +'<div class="pk-name">'+DL.esc(p.name)+'</div>'
+      +'<div class="pk-sub">'+DL.esc(DL.specLine(p))+'</div>'
+      +'<div class="pk-specs">'+DL.rows(p,{noPrice:1})+'</div>'
+      +((DL.reviews[p.slug]&&DL.reviews[p.slug].verdict)?'<div class="pk-verdict">'+DL.esc(DL.reviews[p.slug].verdict)+'</div>':'')
+      +(vs?'<div class="pk-vers"><div class="pk-vh">\u0627\u0644\u0646\u0633\u062e \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631</div>'+vs+'</div>':'')
+      +'<div class="pk-meta">'
+      +(ps?'<span class="pk-price"><i>\u0645\u0646</i>'+DL.esc(ps)+'</span>':'<span class="pk-price na">\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631</span>')
+      +(sc!=null?'<span class="pk-sc num">'+sc.toFixed(1)+'<i>/10</i></span>':'')
+      +'<a class="pk-go" href="'+href+'">\u0627\u0641\u062a\u062d \u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u2190</a>'
+      +'</div>'
+      +'<div class="pk-hint">\u062d\u0631\u0651\u0643 \u0627\u0644\u0645\u0627\u0648\u0633 \u0628\u0631\u0629 \u0627\u0644\u0644\u0648\u062d\u0629 \u0623\u0648 \u0627\u0636\u063a\u0637 Esc \u062a\u0642\u0641\u0644\u0647\u0627</div>'
+      +'</div>';
   };
 
   DL.card=function(p,opt){
@@ -69,7 +94,7 @@
     var sc=DL.score(p);
     var href='phone.html?p='+encodeURIComponent(p.slug);
     return '<article class="item'+(opt.cls?' '+opt.cls:'')+'">'
-      +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy">'+DL.board(p)+'</a>'
+      +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy"></a>'
       +'<a class="title" href="'+href+'">'+DL.esc(p.name)+'</a>'
       +'<div class="sub">'+DL.esc(DL.specLine(p))+'</div>'
       +'<div class="vers">'+(rows||'<div class="v"><span>النسخة</span><b class="na">مفيش سعر</b></div>')+'</div>'

@@ -125,6 +125,7 @@
       price_unknown: !!p.price_unknown, rumor_updated: p.rumor_updated || null,
       rumor_line: p.rumor_line || null, img: p.img || null, sources: p.sources || [],
       price_usd: p.price_usd || null,
+      announcement_url: p.announcement_url || null, announcement_source: p.announcement_source || null,
       screen_type: p.screen_type, screen_inch: p.screen_inch,
       chipset_short: p.chipset_short, ram_gb: p.ram_gb,
       storage_gb: p.storage_gb, main_cam_mp: p.main_cam_mp,

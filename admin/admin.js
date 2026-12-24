@@ -302,6 +302,7 @@
       price_egp: [], price_egp_min: null, price_other: [], price_updated: '',
       read_date: today(), sections: [], empty_fields: [], summary: '', edited_at: today(),
       coming: false, badge: '', price_note: '', price_unknown: false,
+      announcement_url: '', announcement_source: '',
       rumor_updated: '', rumor_line: '', sources: [], on_sale: '', price_usd: null,
       variants: [{ ram: null, storage: null, price: null, currency: 'جنية' }]
     };
@@ -411,6 +412,8 @@
         + '</div>' : '')
       + (S.isNew ? fld('الرابط في الموقع (إنجليزي وحروف صغيرة)', 'slug', d.slug, 'text', 'مثال: xiaomi-redmi-note-15', 'full ltr') : '')
       + fld('رابط صفحة المصدر', 'url', d.url, 'text', '', 'full ltr')
+      + fld('لينك إعلان الشركة الرسمي', 'announcement_url', d.announcement_url, 'text', 'بيظهر على صفحة الموبايل بعد ما ينزل — مثال: صفحة الخبر في news.samsung.com', 'full ltr')
+      + fld('اسم المصدر الرسمي', 'announcement_source', d.announcement_source, 'text', 'مثال: Samsung Newsroom')
       + '<label class="fl full"><span>الوصف في سطر</span><textarea data-path="summary" rows="2">' + esc(d.summary || '') + '</textarea></label>'
       + '<label class="chk"><input type="checkbox" data-path="fiveg"' + (d.fiveg ? ' checked' : '') + '> بيدعم 5G</label>'
       + '</section>'
@@ -521,13 +524,10 @@
         S.draft.rumor_updated = S.draft.rumor_updated || today();
         if (!S.draft.status || String(S.draft.status).indexOf('قادم') < 0) S.draft.status = 'قادم — غير معلن رسميًا';
       } else {
-        /* الموبايل نزل: بنشيل كل اللي يخص «قادم» عشان ميفضلش بادج أو «سعر غير معروف» على صفحته */
-        S.draft.badge = '';
+        /* الموبايل نزل: بنشيل «السعر غير معروف» بس. البادج ومصادر التسريبات وتاريخ التسريبات
+           بيفضلوا في السجل زي ما هما (مفيش داتا بتضيع)، والصفحة مش بتعرضهم خلاص لأنها مش «قادم». */
         S.draft.price_note = '';
         S.draft.price_unknown = false;
-        S.draft.rumor_updated = '';
-        S.draft.rumor_line = '';
-        S.draft.sources = [];
         if (String(S.draft.img || '').indexOf('img/coming/') === 0) S.draft.img = 'img/photos/placeholder.svg';
         if (String(S.draft.status || '').indexOf('قادم') >= 0) S.draft.status = 'متاح للبيع';
       }
@@ -702,6 +702,8 @@
     if (!!o.price_unknown !== !!n.price_unknown) out.push('السعر غير معروف: ' + (n.price_unknown ? 'أيوه' : 'لأ'));
     if ((o.badge || '') !== (n.badge || '')) out.push('البادج: ' + (o.badge || '—') + ' ← ' + (n.badge || '—'));
     if (JSON.stringify(o.sources || []) !== JSON.stringify(n.sources || [])) out.push('مصادر التسريبات اتعدلت');
+    if ((o.announcement_url || '') !== (n.announcement_url || '')) out.push('لينك إعلان الشركة اتعدل');
+    if ((o.announcement_source || '') !== (n.announcement_source || '')) out.push('اسم المصدر الرسمي اتعدل');
     return out;
   }
 

@@ -638,3 +638,6 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 .usdbox a{color:var(--red2);font-size:11px}
 /* سطر التسريبات في كارت «قادم»: سطرين بالكتير */
 .item.coming .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.official{display:flex;flex-direction:column;gap:3px;padding:2px 0}
+.official a{color:var(--red2);font-size:11.5px}
+.official i{color:var(--dim);font-size:10.5px;font-style:normal}

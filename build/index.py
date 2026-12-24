@@ -32,6 +32,7 @@ def entry(p):
         'price_unknown': bool(p.get('price_unknown')),
         'rumor_updated': p.get('rumor_updated'), 'img': p.get('img'),
         'rumor_line': p.get('rumor_line'),
+        'announcement_url': p.get('announcement_url'), 'announcement_source': p.get('announcement_source'),
         'sources': p.get('sources') or [],
         'screen_type': p.get('screen_type'), 'screen_inch': p.get('screen_inch'),
         'chipset_short': p.get('chipset_short'), 'ram_gb': p.get('ram_gb'),

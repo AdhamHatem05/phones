@@ -165,6 +165,12 @@
       +'<div><div class="price">'+priceHTML+'</div>'
       +'<div class="actions">'+(p.coming?'':'<button class="btn sm" id="addCmp">ضيفه للمقارنة</button>')+'<a class="btn ghost sm" href="index.html">كل الموبايلات</a>'
       +(p.coming?'<a class="btn ghost sm" href="coming.html">كل اللي في «قادم»</a>':'')+'</div>'
+      +((!p.coming&&(p.announcement_url||p.official_url))
+        ?'<div class="box" style="margin-top:12px"><h2>إعلان الشركة الرسمي</h2><div class="official">'
+          +'<a href="'+esc(p.announcement_url||p.official_url)+'" target="_blank" rel="nofollow noopener">'
+          +esc(p.announcement_source||'صفحة الإعلان الرسمي')+' ↗</a>'
+          +(p.announced?'<i>الإعلان: '+esc(fmtDate(p.announced))+'</i>':'')
+          +'</div></div>':'')
       +((p.coming&&p.sources&&p.sources.length)
         ?'<div class="box" style="margin-top:12px"><h2>مصادر التسريبات</h2><div class="srclist" style="grid-template-columns:1fr">'
           +p.sources.map(function(x){return '<a class="src" href="'+esc(x.url)+'" target="_blank" rel="nofollow noopener"><b>'+esc(x.name)+'</b><span>'+esc(x.title||'')+'</span><i>'+esc(x.date||'')+'</i></a>';}).join('')

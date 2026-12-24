@@ -349,6 +349,8 @@
       return '<div class="sblock2"><div class="sblockh"><b>' + esc(s.name) + '</b>'
         + '<button type="button" class="del" data-dels="' + si + '">امسح القسم</button></div>'
         + (s.fields || []).map(function (f, fi) {
+          /* سطر «التوفر» في «نبذة» بيتزامن مع خانة التوفر الأساسية، فمش بنعرضه هنا عشان مفيش قيمتين مختلفتين */
+          if (String(s.name || '').trim() === 'نبذة' && String(f.label || '').trim() === 'التوفر') return '';
           return '<div class="srow">'
             + '<input class="sl" dir="auto" data-path="sections.' + si + '.fields.' + fi + '.label" value="' + esc(f.label) + '" placeholder="الاسم" aria-label="اسم الخانة">'
             + '<input class="sv" dir="auto" data-path="sections.' + si + '.fields.' + fi + '.value" value="' + esc(f.value) + '" placeholder="القيمة" aria-label="القيمة">'
@@ -381,7 +383,7 @@
         + fld('اسم الموبايل', 'name', d.name, 'text', '', 'full')
         + fld('الماركة', 'brand', d.brand)
         + fld('تاريخ الإعلان', 'announced', d.announced, 'date')
-        + '<label class="fl"><span>التوفر</span><input data-path="status" list="stlist" value="' + esc(d.status || '') + '"><datalist id="stlist">'
+        + '<label class="fl"><span>التوفر</span><input data-path="status" list="stlist" value="' + esc(d.status || '') + '"><i class="hh">ده اللي بيظهر في الهيدر وفي جدول المواصفات</i><datalist id="stlist">'
           + STATUS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</datalist></label>'
       + '</div>'
       + (S.isNew ? fld('الرابط في الموقع (إنجليزي وحروف صغيرة)', 'slug', d.slug, 'text', 'مثال: xiaomi-redmi-note-15', 'full ltr') : '')
@@ -516,6 +518,18 @@
     return null;
   }
 
+  /* خانة «التوفر» الأساسية هي المصدر الوحيد: بنزامن معاها سطر «التوفر» في قسم «نبذة» */
+  function syncStatus(d) {
+    var st = String(d.status == null ? '' : d.status).trim();
+    if (!st) return;
+    (d.sections || []).forEach(function (s) {
+      if (String(s.name || '').trim() !== 'نبذة') return;
+      (s.fields || []).forEach(function (f) {
+        if (String(f.label || '').trim() === 'التوفر') f.value = st;
+      });
+    });
+  }
+
   function syncPrices(d) {
     var vs = d.variants || [], i, v, c;
     var curEgp = [], oldEgp = d.price_egp || [];
@@ -623,6 +637,7 @@
     var btn = $('save'); if (btn) btn.disabled = true;
     try {
       syncPrices(d);
+      syncStatus(d);
       d.edited_at = today();
       if (S.isNew) d.read_date = today();
 

@@ -1,0 +1,88 @@
+/* استفتاء الأسبوع — نفس لغة الموقع: حدود 1px، خطوط صغيرة، لون أحمر واحد، من غير ظلال */
+
+.polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;margin:0}
+.polls.wide{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.popt{
+  position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch;
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:8px 8px 9px;font:inherit;color:inherit;text-align:start;cursor:pointer;
+  overflow:hidden;transition:border-color .15s,background .15s;
+}
+.popt:hover{border-color:var(--lineh);background:var(--hover)}
+.popt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.popt[disabled]{cursor:default}
+.popt[disabled]:hover{border-color:var(--line);background:var(--panel)}
+.popt .pimg{height:96px;display:flex;align-items:center;justify-content:center;background:var(--cover);border-radius:5px}
+.polls.wide .popt .pimg{height:132px}
+.popt .pimg img{max-width:100%;max-height:100%;object-fit:contain;padding:5px;display:block}
+.popt .pname{font-size:11.5px;font-weight:600;color:var(--strong);line-height:1.35;min-height:2.7em;overflow:hidden}
+.popt .pprice{font-size:11.5px;color:var(--red2);font-weight:700;font-variant-numeric:tabular-nums}
+.popt .pline{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popt .pgo{
+  margin-top:2px;font-size:10.5px;color:var(--muted);
+  border:1px dashed var(--line);border-radius:2px;padding:4px 0;text-align:center;
+}
+.popt:hover .pgo{color:var(--strong);border-color:var(--lineh);border-style:solid}
+
+/* نتيجة: شريط رفيع تحت الكارت + نسبة وعدد */
+.popt .pres{display:flex;align-items:baseline;gap:5px;margin-top:1px}
+.popt .pres b{font-size:14px;color:var(--strong);font-variant-numeric:tabular-nums;line-height:1}
+.popt .pres i{font-style:normal;font-size:10px;color:var(--dim)}
+.popt .ptrack{position:relative;height:4px;background:var(--chip);border-radius:2px;overflow:hidden;margin-top:3px}
+.popt .ptrack>i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--dim);border-radius:2px;transition:width .55s ease}
+.popt.mine{border-color:var(--red);background:var(--press2)}
+.popt.mine .ptrack>i{background:var(--red)}
+.popt.mine .pres b{color:var(--red2)}
+.popt .pflag{
+  position:absolute;inset-block-start:6px;inset-inline-end:6px;
+  font-size:9px;color:#fff;background:var(--red);border-radius:2px;padding:1px 5px;
+}
+.popt .pflag.lead{background:var(--hover2);color:var(--soft);border:1px solid var(--line)}
+
+.pnote{margin:9px 0 0;font-size:10.5px;color:var(--dim);line-height:1.8}
+.pnote b{color:var(--soft);font-weight:600}
+.pnote a{color:var(--red2)}
+.pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--dim)}
+.pfoot .pnum{color:var(--soft);font-variant-numeric:tabular-nums}
+.pfoot .sp{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.pfoot a,.pfoot button{
+  font:inherit;font-size:10.5px;color:var(--muted);background:transparent;
+  border:1px solid var(--line);border-radius:2px;padding:3px 8px;cursor:pointer;
+}
+.pfoot a:hover,.pfoot button:hover{color:var(--strong);border-color:var(--lineh)}
+
+.pollwrap{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 12px 12px;margin-bottom:16px}
+.pollwrap h3{margin:0 0 3px;font-size:15px;color:var(--strong);line-height:1.45}
+.pollwrap .pq-sub{margin:0 0 10px;font-size:10.5px;color:var(--dim)}
+.pollwrap .pwin{margin:9px 0 0;font-size:11px;color:var(--muted)}
+.pollwrap .pwin b{color:var(--strong)}
+
+.pempty{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:14px 12px;font-size:11.5px;color:var(--muted);line-height:1.9}
+.pempty b{color:var(--soft)}
+
+/* أرشيف الاستفتاءات */
+.past{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:10px;align-items:start}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+.pcard h3{margin:0 0 2px;font-size:12px;color:var(--strong);line-height:1.5}
+.pcard .pwhen{font-size:10px;color:var(--dim);margin-bottom:7px}
+.pcard ol{margin:0;padding:0;list-style:none}
+.pcard li{display:flex;align-items:baseline;gap:6px;font-size:11px;padding:3px 0;border-top:1px solid var(--line2)}
+.pcard li:first-child{border-top:0}
+.pcard li .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.pcard li .pv{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcard li.top .pn{color:var(--strong);font-weight:600}
+.pcard li.top .pv{color:var(--red2)}
+.pcard .ptotal{margin-top:7px;font-size:10px;color:var(--dim)}
+
+@media(max-width:980px){
+  .polls,.polls.wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .polls.wide .popt .pimg{height:104px}
+  .pollwrap{padding:10px}
+  .pollwrap h3{font-size:14px}
+  .past{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+  .popt .pimg{height:84px}
+  .popt .pname{font-size:11px}
+}

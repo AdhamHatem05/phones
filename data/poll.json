@@ -1,4 +1,32 @@
 {
-  "current": null,
+  "current": {
+    "id": "20261224-1386",
+    "question": "أحسن فلاجشيب مش صيني ؟",
+    "note": "",
+    "created": "2026-12-24",
+    "ends": "2026-12-25",
+    "options": [
+      {
+        "key": "iphone-18-pro-max-specs",
+        "slug": "iphone-18-pro-max-specs",
+        "name": "iPhone 18 Pro Max",
+        "brand": "آيفون",
+        "img": "img/photos/iphone-18-pro-max-specs.webp?v=2",
+        "price": 119700,
+        "cur": "جنية",
+        "line": "12 جيجا رام · 256 جيجا"
+      },
+      {
+        "key": "samsung-galaxy-s26-ultra-specs",
+        "slug": "samsung-galaxy-s26-ultra-specs",
+        "name": "Samsung Galaxy S26 Ultra",
+        "brand": "سامسونج",
+        "img": "img/photos/samsung-galaxy-s26-ultra-specs.webp?v=2",
+        "price": 73000,
+        "cur": "جنية",
+        "line": "12 جيجا رام · 256 جيجا"
+      }
+    ]
+  },
   "past": []
 }

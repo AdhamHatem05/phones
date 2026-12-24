@@ -1,0 +1,86 @@
+{
+ "slug": "samsung-galaxy-s27-specs",
+ "name": "Samsung Galaxy S27",
+ "url": "",
+ "brand": "سامسونج",
+ "brand_key": "samsung",
+ "announced": "",
+ "announced_raw": "",
+ "on_sale": "",
+ "status": "قادم — غير معلن رسميًا",
+ "coming": true,
+ "badge": "غير معلن رسميًا",
+ "section_label": "قادم",
+ "price_unknown": true,
+ "price_note": "السعر غير معروف",
+ "rumor_updated": "2026-12-24",
+ "img": "img/coming/samsung-galaxy-s27-specs.svg",
+ "sources": [
+  {
+   "name": "GSMArena",
+   "url": "https://www.gsmarena.com/samsung_galaxy_s27_series_dummy_units_surface_in_new_leak-news-75426.php",
+   "date": "10 نوفمبر 2026",
+   "title": "Samsung Galaxy S27 series dummy units surface in new leak"
+  },
+  {
+   "name": "Android Authority",
+   "url": "https://www.androidauthority.com/samsung-galaxy-s27-pro-ultra-plus-dummy-units-leak-3733332/",
+   "date": "10 نوفمبر 2026",
+   "title": "Galaxy S27 Ultra, Pro, and Plus dummy units leak"
+  },
+  {
+   "name": "Sonny Dickson",
+   "url": "https://www.threads.com/@sonnydickson/post/DfjmzaFk553/heres-your-first-look-at-the-dummy-units-for-samsungs-upcoming-galaxy-s-lineup/",
+   "date": "ديسمبر 2026",
+   "title": "أول صور الوحدات الوهمية لسلسلة Galaxy S27"
+  }
+ ],
+ "fiveg": false,
+ "gens": [],
+ "price_egp": [],
+ "price_egp_min": null,
+ "price_other": [],
+ "price_updated": "",
+ "read_date": "2026-12-24",
+ "sections": [
+  {
+   "name": "نبذة",
+   "fields": [
+    {
+     "label": "تاريخ الإعلان",
+     "value": "لسه ما اتعلنش رسميًا"
+    },
+    {
+     "label": "التوفر",
+     "value": "قادم — غير معلن رسميًا"
+    }
+   ]
+  },
+  {
+   "name": "المتوقع من التسريبات (مش مواصفات رسمية)",
+   "fields": [
+    {
+     "label": "الكاميرا",
+     "value": "تسريبات بتقول إن سامسونج هتسيب كاميرا S27 العادي زي ما هي تقريبًا، على الأقل في النسخة الأساسية (سبب التكلفة)"
+    },
+    {
+     "label": "المعالج",
+     "value": "مفيش تسريب موثوق لمعالج النسخة الأساسية"
+    },
+    {
+     "label": "الموعد المتوقع",
+     "value": "بداية 2027 (متوقع، مش مؤكد)"
+    },
+    {
+     "label": "السعر",
+     "value": "مفيش أي سعر رسمي أو تسريب سعر موثوق"
+    }
+   ]
+  }
+ ],
+ "empty_fields": [],
+ "variants": [],
+ "summary": "الموديل الأساسي من سلسلة S27، لسه ما اتعلنش رسميًا. التسريبات بتقول إن سامسونج مش هتغيّر الكاميرا فيه بشكل كبير، والموعد المتوقع بداية 2027.",
+ "rumored": true,
+ "rumor_line": "نفس كاميرا S26 تقريبًا · متوقع بداية 2027"
+}

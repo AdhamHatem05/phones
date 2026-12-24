@@ -53,6 +53,9 @@ def slugify(s):
 
 def main():
     idx = json.load(open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8"))
+    # موبايلات «قادم» مش داخلة العائلات ولا صفحات الأقسام، بس بتفضل في الفهرس
+    full = idx
+    idx = [p for p in idx if not p.get("coming")]
     for p in idx:
         p.pop("fam", None)
     groups = collections.OrderedDict()
@@ -91,7 +94,7 @@ def main():
     fams.sort(key=lambda f: (-f["count"], f["name"]))
 
     by_slug = {s: f["slug"] for f in fams for s in f["slugs"]}
-    for p in idx:
+    for p in full:
         p["fam"] = by_slug.get(p["slug"])
     singles = sorted(p["name"] for p in idx if not p["fam"])
 
@@ -100,7 +103,7 @@ def main():
            "families": fams, "not_in_family": len(singles)}
     json.dump(out, open(os.path.join(ROOT, "data", "families.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
-    json.dump(idx, open(os.path.join(ROOT, "data", "index.json"), "w", encoding="utf-8"),
+    json.dump(full, open(os.path.join(ROOT, "data", "index.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     print("%d عيلة، %d موبايل فيهم، %d بره العائلات" % (len(fams), sum(f["count"] for f in fams), len(singles)))
     for f in fams:

@@ -13,6 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, 'data', 'phones', '*.json')))
     phones = [json.load(open(f, encoding='utf-8')) for f in files]
+    coming = [p for p in phones if p.get('coming')]
+    phones = [p for p in phones if not p.get('coming')]
 
     brands = collections.Counter(p.get('brand') for p in phones)
     months = collections.Counter((p.get('announced') or '')[:7] for p in phones)
@@ -26,6 +28,7 @@ def main():
         'first': dates[0] if dates else None,
         'last': dates[-1] if dates else None,
         'with_egp': len(priced),
+        'coming': len(coming),
         'without_egp': len(phones) - len(priced),
         'brands': [{'name': k, 'n': v} for k, v in
                    sorted(brands.items(), key=lambda kv: (-kv[1], kv[0]))],

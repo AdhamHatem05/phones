@@ -1,0 +1,90 @@
+{
+ "slug": "iphone-18e-specs",
+ "name": "Apple iPhone 18e",
+ "url": "",
+ "brand": "أبل",
+ "brand_key": "apple",
+ "announced": "",
+ "announced_raw": "",
+ "on_sale": "",
+ "status": "قادم — غير معلن رسميًا",
+ "coming": true,
+ "badge": "غير معلن رسميًا",
+ "section_label": "قادم",
+ "price_unknown": true,
+ "price_note": "السعر غير معروف",
+ "rumor_updated": "2026-12-24",
+ "img": "img/coming/iphone-18e-specs.svg",
+ "sources": [
+  {
+   "name": "9to5Mac",
+   "url": "https://9to5mac.com/2026/12/18/iphone-18-iphone-air-2-dummy-leaks/",
+   "date": "18 ديسمبر 2026",
+   "title": "iPhone 18, iPhone 18e, and iPhone Air 2 dummy units leak"
+  },
+  {
+   "name": "GSMArena",
+   "url": "https://www.gsmarena.com/iphone_air_2_18_and_18e_dummy_units_detail_their_design_changes-news-75984.php",
+   "date": "18 ديسمبر 2026",
+   "title": "iPhone Air 2, 18 and 18e dummy units detail their design changes"
+  },
+  {
+   "name": "Gizmodo",
+   "url": "https://gizmodo.com/iphone-18-leak-iphone-18e-iphone-air-2-2000855205",
+   "date": "22 ديسمبر 2026",
+   "title": "iPhone 18, iPhone 18e, and iPhone Air 2 Designs Revealed in Massive Leak"
+  }
+ ],
+ "fiveg": false,
+ "gens": [],
+ "price_egp": [],
+ "price_egp_min": null,
+ "price_other": [],
+ "price_updated": "",
+ "read_date": "2026-12-24",
+ "sections": [
+  {
+   "name": "نبذة",
+   "fields": [
+    {
+     "label": "تاريخ الإعلان",
+     "value": "لسه ما اتعلنش رسميًا"
+    },
+    {
+     "label": "التوفر",
+     "value": "قادم — غير معلن رسميًا"
+    }
+   ]
+  },
+  {
+   "name": "المتوقع من التسريبات (مش مواصفات رسمية)",
+   "fields": [
+    {
+     "label": "الشاشة العلوية",
+     "value": "Dynamic Island بدل النوتش (تسريب)"
+    },
+    {
+     "label": "المقاس",
+     "value": "6.3 بوصة بدل 6.1 بوصة في iPhone 17e (تسريب)"
+    },
+    {
+     "label": "الأزرار",
+     "value": "زرار Camera Control، اللي ماكانش موجود في iPhone 17e"
+    },
+    {
+     "label": "الكاميرا",
+     "value": "بروز الكاميرا أكبر شوية من 17e"
+    },
+    {
+     "label": "الموعد المتوقع",
+     "value": "بداية 2027 (متوقع، مش مؤكد)"
+    }
+   ]
+  }
+ ],
+ "empty_fields": [],
+ "variants": [],
+ "summary": "أرخص آيفون في السلسلة الجاية، ولسه ما اتعلنش. التسريبات بتقول إنه هياخد Dynamic Island بدل النوتش وشاشة أكبر، وزرار Camera Control.",
+ "rumored": true,
+ "rumor_line": "Dynamic Island بدل النوتش · شاشة 6.3 بوصة"
+}

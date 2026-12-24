@@ -489,6 +489,8 @@ def fit(phones):
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, 'data', 'phones', '*.json')))
     phones = [json.load(open(f, encoding='utf-8')) for f in files]
+    # مفيش تقييم لموبايل لسه ما نزلش: مفيش مواصفات رسمية يتقيّم عليها
+    phones = [p for p in phones if not p.get('coming')]
     for p in phones:
         p['_s'] = strength(p)
 

@@ -1,1 +1,289 @@
-{"slug": "samsung-galaxy-s25-ultra-specs", "name": "Samsung Galaxy S25 Ultra", "url": "https://mobizil.com/samsung-galaxy-s25-ultra-specs/", "brand": "سامسونج", "brand_key": "samsung", "announced": "2025-01-22", "announced_raw": "22 يناير 2025", "status": "متاح للبيع", "screen_type": "Dynamic LTPO AMOLED 2X", "screen_inch": 6.9, "chipset_short": "Snapdragon 8 Elite", "ram_gb": 12, "storage_gb": 256, "main_cam_mp": 200, "selfie_mp": 12, "battery_mah": 5000, "charge_w": 45, "weight": "218 جرام", "fiveg": true, "gens": ["2G", "3G", "4G", "5G"], "price_egp": [], "price_egp_min": null, "price_other": [], "price_updated": "11-11-2026", "read_date": "2026-12-23", "sections": [{"name": "نبذة", "fields": [{"label": "تاريخ الإعلان", "value": "22 يناير 2025"}, {"label": "التوفر", "value": "متاح للبيع"}]}, {"name": "الشبكة", "fields": [{"label": "أجيال الشبكة", "value": "2G · 3G · 4G · 5G"}, {"label": "نوع الشريحة", "value": "Nano SIM"}]}, {"name": "الجسم والخامات", "fields": [{"label": "الأبعاد", "value": "162.8x77.6x8.2 ملم"}, {"label": "الوزن", "value": "218 جرام"}, {"label": "خامة الظهر", "value": "زجاج محمي بجوريلا فيكتس 2 مع إطار من التيتانيوم"}, {"label": "الألوان", "value": "التيتانيوم السماوي - التيتانيوم الفضي الفاتح - التيتانيوم الرمادي - التيتانيوم الأسود"}]}, {"name": "الشاشة", "fields": [{"label": "النوع", "value": "Dynamic LTPO AMOLED 2X"}, {"label": "المقاس", "value": "6.9 بوصة بها ثقب"}, {"label": "الدقة", "value": "1440x3120 بكسل"}, {"label": "الألوان", "value": "1 مليار لون"}, {"label": "كثافة البكسل", "value": "505 بكسل"}, {"label": "حماية الشاشة", "value": "Corning Gorilla Armor 2"}, {"label": "خصائص أخرى", "value": "Always on display 120Hz HDR10+"}]}, {"name": "الكاميرا", "fields": [{"label": "الخلفية", "value": "رباعية الأساسية 200 م.ب بفتحة عدسة F/1.7 بمثبت بصري والثانية 10 م.ب للزوم القريب بفتحة عدسة F/2.4 بمثبت بصري والثالثة 50 م.ب للزوم البعيد بفتحة عدسة F/3.4 بمثبت بصري والرابعة 50 م.ب للتصوير الواسع بفتحة عدسة F/1.9"}, {"label": "الفيديو", "value": "8K@24/30fps, 4K@30/60/120fps, 1080p@30/60/240fps"}, {"label": "خصائص الكاميرا", "value": "auto-HDR, panorama"}, {"label": "فلاش", "value": "فلاش ليد"}, {"label": "الأمامية", "value": "12 ميجا بيكسل فتحة عدسة F/2.2"}]}, {"name": "الأداء والذاكرة", "fields": [{"label": "المعالج", "value": "ثماني النواة Snapdragon 8 Elite بتكنولوجيا 3 نانو"}, {"label": "كرت الرسوميات", "value": "Adreno 830"}, {"label": "الذاكرة العشوائية", "value": "12 جيجا رام"}, {"label": "مساحة التخزين", "value": "256 أو 512 أو 1000 جيجا بايت"}, {"label": "كارت الميموري", "value": "لا يدعم الهاتف تركيب كارت ميموري"}, {"label": "بصمة الإصبع", "value": "في الأمام/بالشاشة"}, {"label": "المستشعرات", "value": "البصمة , التسارع , القرب , البوصلة , الجيروسكوب"}]}, {"name": "النظام", "fields": [{"label": "نظام التشغيل", "value": "أندرويد 15"}, {"label": "واجهة الاستخدام", "value": "One UI 7"}]}, {"name": "البطارية والشحن", "fields": [{"label": "السعة", "value": "5000"}, {"label": "قابلية الإزالة", "value": "غير قابلة للازالة"}, {"label": "قوة الشاحن", "value": "45 واط ( الشاحن غير مرفق بالعلبة )"}, {"label": "خصائص أخرى", "value": "يدعم الشحن السريع بقوة 45 واط يدعم الشحن اللاسلكي بقوة 15 واط يدعم الشحن اللاسلكي العكسي بقوة 4.5 واط"}]}, {"name": "الاتصال والمنافذ", "fields": [{"label": "بلوتوث", "value": "v5.4"}, {"label": "واي فاي", "value": "Wi-Fi 802.11 a/b/g/n/ac/6e/7, tri-band, Wi-Fi Direct"}, {"label": "USB", "value": "USB Type-C 3.2, OTG"}, {"label": "GPS", "value": "GPS, GLONASS, BDS, GALILEO, QZSS"}]}, {"name": "الصوت", "fields": [{"label": "السماعات", "value": "Stereo / سماعتين"}, {"label": "مدخل سماعات", "value": "لا يدعم"}, {"label": "سماعات في العلبة", "value": "لا"}]}], "empty_fields": ["شريحتين", "مقاومة الماء", "لمبة إشعارات", "شحن سريع", "شحن لاسلكي", "هوت سبوت", "NFC", "أشعة تحت الحمراء", "راديو FM"], "variants": [{"ram": 12, "storage": 256, "price": null, "currency": null, "variant_text": "", "price_updated": "11-11-2026", "read_date": "2026-12-23"}], "summary": "شاشة Dynamic LTPO AMOLED 2X 6.9 بوصة، معالج Snapdragon 8 Elite، 12 جيجا رام و256 جيجا تخزين، كاميرا خلفية 200 ميجا، بطارية 5000 مللي أمبير بشحن 45 واط."}
+{
+ "slug": "samsung-galaxy-s25-ultra-specs",
+ "name": "Samsung Galaxy S25 Ultra",
+ "url": "https://mobizil.com/samsung-galaxy-s25-ultra-specs/",
+ "brand": "سامسونج",
+ "brand_key": "samsung",
+ "announced": "2025-01-22",
+ "announced_raw": "22 يناير 2025",
+ "status": "متاح للبيع",
+ "screen_type": "Dynamic LTPO AMOLED 2X",
+ "screen_inch": 6.9,
+ "chipset_short": "Snapdragon 8 Elite",
+ "ram_gb": 12,
+ "storage_gb": 256,
+ "main_cam_mp": 200,
+ "selfie_mp": 12,
+ "battery_mah": 5000,
+ "charge_w": 45,
+ "weight": "218 جرام",
+ "fiveg": true,
+ "gens": [
+  "2G",
+  "3G",
+  "4G",
+  "5G"
+ ],
+ "price_egp": [
+  {
+   "variant": "256 جيجا مع 12 جيجا رام",
+   "amount": 62000,
+   "currency": "جنية",
+   "text": "في مصر للنسخة 256 جيجا مع 12 جيجا رام بسعر 62 الف جنية .. وللنسخة 512 جيجا مع 12 جيجا رام بسعر 72 الف جنية ( ضمان محلي صنع في مصر ) ."
+  },
+  {
+   "variant": "512 جيجا مع 12 جيجا رام",
+   "amount": 72000,
+   "currency": "جنية",
+   "text": "في مصر للنسخة 256 جيجا مع 12 جيجا رام بسعر 62 الف جنية .. وللنسخة 512 جيجا مع 12 جيجا رام بسعر 72 الف جنية ( ضمان محلي صنع في مصر ) ."
+  }
+ ],
+ "price_egp_min": 62000,
+ "price_other": [],
+ "price_updated": "23-12-2026",
+ "read_date": "2026-12-24",
+ "sections": [
+  {
+   "name": "نبذة",
+   "fields": [
+    {
+     "label": "تاريخ الإعلان",
+     "value": "22 يناير 2025"
+    },
+    {
+     "label": "التوفر",
+     "value": "متاح للبيع"
+    }
+   ]
+  },
+  {
+   "name": "الشبكة",
+   "fields": [
+    {
+     "label": "أجيال الشبكة",
+     "value": "2G · 3G · 4G · 5G"
+    },
+    {
+     "label": "نوع الشريحة",
+     "value": "Nano SIM"
+    }
+   ]
+  },
+  {
+   "name": "الجسم والخامات",
+   "fields": [
+    {
+     "label": "الأبعاد",
+     "value": "162.8x77.6x8.2 ملم"
+    },
+    {
+     "label": "الوزن",
+     "value": "218 جرام"
+    },
+    {
+     "label": "خامة الظهر",
+     "value": "زجاج محمي بجوريلا فيكتس 2 مع إطار من التيتانيوم"
+    },
+    {
+     "label": "الألوان",
+     "value": "التيتانيوم السماوي - التيتانيوم الفضي الفاتح - التيتانيوم الرمادي - التيتانيوم الأسود"
+    }
+   ]
+  },
+  {
+   "name": "الشاشة",
+   "fields": [
+    {
+     "label": "النوع",
+     "value": "Dynamic LTPO AMOLED 2X"
+    },
+    {
+     "label": "المقاس",
+     "value": "6.9 بوصة بها ثقب"
+    },
+    {
+     "label": "الدقة",
+     "value": "1440x3120 بكسل"
+    },
+    {
+     "label": "الألوان",
+     "value": "1 مليار لون"
+    },
+    {
+     "label": "كثافة البكسل",
+     "value": "505 بكسل"
+    },
+    {
+     "label": "حماية الشاشة",
+     "value": "Corning Gorilla Armor 2"
+    },
+    {
+     "label": "خصائص أخرى",
+     "value": "Always on display 120Hz HDR10+"
+    }
+   ]
+  },
+  {
+   "name": "الكاميرا",
+   "fields": [
+    {
+     "label": "الخلفية",
+     "value": "رباعية الأساسية 200 م.ب بفتحة عدسة F/1.7 بمثبت بصري والثانية 10 م.ب للزوم القريب بفتحة عدسة F/2.4 بمثبت بصري والثالثة 50 م.ب للزوم البعيد بفتحة عدسة F/3.4 بمثبت بصري والرابعة 50 م.ب للتصوير الواسع بفتحة عدسة F/1.9"
+    },
+    {
+     "label": "الفيديو",
+     "value": "8K@24/30fps, 4K@30/60/120fps, 1080p@30/60/240fps"
+    },
+    {
+     "label": "خصائص الكاميرا",
+     "value": "auto-HDR, panorama"
+    },
+    {
+     "label": "فلاش",
+     "value": "فلاش ليد"
+    },
+    {
+     "label": "الأمامية",
+     "value": "12 ميجا بيكسل فتحة عدسة F/2.2"
+    }
+   ]
+  },
+  {
+   "name": "الأداء والذاكرة",
+   "fields": [
+    {
+     "label": "المعالج",
+     "value": "ثماني النواة Snapdragon 8 Elite بتكنولوجيا 3 نانو"
+    },
+    {
+     "label": "كرت الرسوميات",
+     "value": "Adreno 830"
+    },
+    {
+     "label": "الذاكرة العشوائية",
+     "value": "12 جيجا رام"
+    },
+    {
+     "label": "مساحة التخزين",
+     "value": "256 أو 512 أو 1000 جيجا بايت"
+    },
+    {
+     "label": "كارت الميموري",
+     "value": "لا يدعم الهاتف تركيب كارت ميموري"
+    },
+    {
+     "label": "بصمة الإصبع",
+     "value": "في الأمام/بالشاشة"
+    },
+    {
+     "label": "المستشعرات",
+     "value": "البصمة , التسارع , القرب , البوصلة , الجيروسكوب"
+    }
+   ]
+  },
+  {
+   "name": "النظام",
+   "fields": [
+    {
+     "label": "نظام التشغيل",
+     "value": "أندرويد 15"
+    },
+    {
+     "label": "واجهة الاستخدام",
+     "value": "One UI 7"
+    }
+   ]
+  },
+  {
+   "name": "البطارية والشحن",
+   "fields": [
+    {
+     "label": "السعة",
+     "value": "5000"
+    },
+    {
+     "label": "قابلية الإزالة",
+     "value": "غير قابلة للازالة"
+    },
+    {
+     "label": "قوة الشاحن",
+     "value": "45 واط ( الشاحن غير مرفق بالعلبة )"
+    },
+    {
+     "label": "خصائص أخرى",
+     "value": "يدعم الشحن السريع بقوة 45 واط يدعم الشحن اللاسلكي بقوة 15 واط يدعم الشحن اللاسلكي العكسي بقوة 4.5 واط"
+    }
+   ]
+  },
+  {
+   "name": "الاتصال والمنافذ",
+   "fields": [
+    {
+     "label": "بلوتوث",
+     "value": "v5.4"
+    },
+    {
+     "label": "واي فاي",
+     "value": "Wi-Fi 802.11 a/b/g/n/ac/6e/7, tri-band, Wi-Fi Direct"
+    },
+    {
+     "label": "USB",
+     "value": "USB Type-C 3.2, OTG"
+    },
+    {
+     "label": "GPS",
+     "value": "GPS, GLONASS, BDS, GALILEO, QZSS"
+    }
+   ]
+  },
+  {
+   "name": "الصوت",
+   "fields": [
+    {
+     "label": "السماعات",
+     "value": "Stereo / سماعتين"
+    },
+    {
+     "label": "مدخل سماعات",
+     "value": "لا يدعم"
+    },
+    {
+     "label": "سماعات في العلبة",
+     "value": "لا"
+    }
+   ]
+  }
+ ],
+ "empty_fields": [
+  "شريحتين",
+  "مقاومة الماء",
+  "لمبة إشعارات",
+  "شحن سريع",
+  "شحن لاسلكي",
+  "هوت سبوت",
+  "NFC",
+  "أشعة تحت الحمراء",
+  "راديو FM"
+ ],
+ "variants": [
+  {
+   "ram": 12,
+   "storage": 256,
+   "price": 62000,
+   "currency": "جنية",
+   "variant_text": "256 جيجا مع 12 جيجا رام",
+   "price_updated": "23-12-2026",
+   "read_date": "2026-12-24"
+  },
+  {
+   "ram": 12,
+   "storage": 512,
+   "price": 72000,
+   "currency": "جنية",
+   "variant_text": "512 جيجا مع 12 جيجا رام",
+   "price_updated": "23-12-2026",
+   "read_date": "2026-12-24"
+  }
+ ],
+ "summary": "شاشة Dynamic LTPO AMOLED 2X 6.9 بوصة، معالج Snapdragon 8 Elite، 12 جيجا رام و256 جيجا تخزين، كاميرا خلفية 200 ميجا، بطارية 5000 مللي أمبير بشحن 45 واط."
+}

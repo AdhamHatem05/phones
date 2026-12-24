@@ -61,10 +61,10 @@ def write(path, html):
 
 def write_sitemap(idx, years, families):
     """sitemap.xml: كل صفحات الموقع المعلنة، من غير admin."""
-    urls = [SITE + "/", SITE + "/compare.html"]
+    urls = [SITE + "/", SITE + "/compare.html", SITE + "/coming.html"]
     urls += [SITE + "/year/%s/" % y for y in years]
     urls += [SITE + "/family/%s/" % f["slug"] for f in families]
-    urls += [SITE + "/phone.html?p=" + quote(p["slug"], safe="") for p in idx]
+    urls += [SITE + "/phone.html?p=" + quote(p["slug"], safe="") for p in idx if not p.get("coming")]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
@@ -77,7 +77,9 @@ def write_sitemap(idx, years, families):
 def main():
     idx = json.load(open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8"))
     fam = json.load(open(os.path.join(ROOT, "data", "families.json"), encoding="utf-8"))
-    years = sorted({p["announced"][:4] for p in idx}, reverse=True)
+    # «قادم» مش في صفحات السنين ولا في الـ sitemap بتاع الأسعار
+    live = [p for p in idx if not p.get("coming")]
+    years = sorted({p["announced"][:4] for p in live if p["announced"]}, reverse=True)
     made = []
 
     # نضّف صفحات الأقسام القديمة
@@ -87,7 +89,7 @@ def main():
             shutil.rmtree(p)
 
     for y in years:
-        phones = [p for p in idx if p["announced"][:4] == y]
+        phones = [p for p in live if p["announced"][:4] == y]
         prices = [p["price_egp_min"] for p in phones if p.get("price_egp_min")]
         desc = ("كل موبايلات %s في مكان واحد: %d موبايل بصورهم ونسخ التخزين والرام بسعر كل نسخة، "
                 "ومواصفات كاملة وتقييم تحريري لكل واحد." % (y, len(phones)))

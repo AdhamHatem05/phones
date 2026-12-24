@@ -24,13 +24,22 @@ def entry(p):
     prices = egp_prices(p)
     return {
         'slug': p['slug'], 'name': p['name'], 'brand': p['brand'],
-        'announced': p.get('announced'), 'status': p.get('status'),
+        'announced': p.get('announced') or '', 'on_sale': p.get('on_sale') or '',
+        'status': p.get('status'),
+        # الموبايلات اللي لسه ما نزلتش: سكشن «قادم» وبيتجاهلها باقي الموقع
+        'coming': bool(p.get('coming')),
+        'badge': p.get('badge'), 'price_note': p.get('price_note'),
+        'price_unknown': bool(p.get('price_unknown')),
+        'rumor_updated': p.get('rumor_updated'), 'img': p.get('img'),
+        'rumor_line': p.get('rumor_line'),
+        'sources': p.get('sources') or [],
         'screen_type': p.get('screen_type'), 'screen_inch': p.get('screen_inch'),
         'chipset_short': p.get('chipset_short'), 'ram_gb': p.get('ram_gb'),
         'storage_gb': p.get('storage_gb'), 'main_cam_mp': p.get('main_cam_mp'),
         'battery_mah': p.get('battery_mah'), 'charge_w': p.get('charge_w'),
         'fiveg': bool(p.get('fiveg')),
         'price_egp_min': prices[0] if prices else None,
+        'price_usd': p.get('price_usd'),
         'summary': p.get('summary'),
         'price': prices[0] if prices else None,
         'cur': 'جنية' if prices else None,

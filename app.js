@@ -254,9 +254,11 @@
     pk.className='pk';
     pk.innerHTML='<div class="pk-in" role="dialog" aria-label="نظرة سريعة"></div>';
     document.body.appendChild(pk);
-    var panel=pk.firstChild, open=null, tOpen=0, tClose=0;
+    var panel=pk.firstChild, open=null, pending=null, tOpen=0, tClose=0;
+    var DELAY=2000; /* ثانيتين وقوف على الكارت قبل ما اللوحة تفتح */
     function hide(){
       clearTimeout(tOpen); clearTimeout(tClose);
+      pending=null;
       if(!open) return;
       open=null; pk.classList.remove('on');
     }
@@ -275,8 +277,10 @@
       var item=el&&el.closest?el.closest('#list .item'):null;
       if(!item) return;
       if(item===open){ clearTimeout(tClose); return; }
+      if(item===pending){ clearTimeout(tClose); return; }
       clearTimeout(tOpen); clearTimeout(tClose);
-      tOpen=setTimeout(function(){ show(item); },150);
+      pending=item;
+      tOpen=setTimeout(function(){ pending=null; show(item); },DELAY);
     });
     /* آخر موضع للماوس: بنقفل بس لو الماوس برة اللوحة فعلاً، مش بمجرد خروج الحدث من الكارت */
     var mx=-1,my=-1;
@@ -289,11 +293,13 @@
     document.addEventListener('mouseout',function(e){
       var el=e.target;
       var item=el&&el.closest?el.closest('#list .item'):null;
-      if(!item||item!==open) return;
+      if(!item) return;
+      if(item===pending){ pending=null; clearTimeout(tOpen); return; } /* مشي قبل ما الثانيتين تخلص */
+      if(item!==open) return;
       clearTimeout(tClose); tClose=setTimeout(hideIfOut,220);
     });
     pk.addEventListener('mouseleave',function(){ clearTimeout(tClose); tClose=setTimeout(hideIfOut,180); });
-    document.addEventListener('scroll',hide,true);
+    document.addEventListener('scroll',function(e){ if(panel.contains(e.target)) return; hide(); },true);
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'||e.keyCode===27) hide(); });
     document.addEventListener('click',function(e){
       if(!open) return;

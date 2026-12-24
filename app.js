@@ -49,7 +49,7 @@
     if(p.screen_type||p.screen_inch) specs.push(((p.screen_type||'')+(p.screen_inch?' '+p.screen_inch+'″':'')).trim());
     if(p.chipset_short) specs.push(p.chipset_short);
     if(p.battery_mah) specs.push(p.battery_mah+' مللي');
-    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var href='p/'+encodeURIComponent(p.slug)+'/';
     return '<article class="fcard'+(x.lead?' f-lead':'')+'">'
       +'<a class="fimg" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy"></a>'
       +'<div class="fbody">'
@@ -106,7 +106,7 @@
   /* ---------- أقسام الموديلات ---------- */
   function famRow(p){
     var sc=DL.score(p), ps=DL.priceStr(p);
-    return '<a class="frow" href="phone.html?p='+encodeURIComponent(p.slug)+'">'
+    return '<a class="frow" href="p/'+encodeURIComponent(p.slug)+'/">'
       +'<img src="'+DL.img(p)+'" alt="" loading="lazy">'
       +'<span class="fn">'+esc(p.name)+'</span>'
       +'<span class="fp num">'+(ps||'—')+'</span>'
@@ -136,7 +136,7 @@
     $('newSub').textContent=newest.length?('أعلنوا في '+DL.ym(last)+' · آخر '+nw.length+' موديل'):'';
     $('newGrid').innerHTML=nw.map(function(p){
       var sc=DL.score(p), ps=DL.priceStr(p);
-      return '<a class="nrow" href="phone.html?p='+encodeURIComponent(p.slug)+'">'
+      return '<a class="nrow" href="p/'+encodeURIComponent(p.slug)+'/">'
         +'<img src="'+DL.img(p)+'" alt="" loading="lazy">'
         +'<span class="fn">'+esc(p.name)+'<i>'+esc(p.brand)+' · '+DL.fd(p.announced)+'</i></span>'
         +'<span class="fp num">'+(ps||'—')+'</span>'

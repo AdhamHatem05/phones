@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = "{t} | موبايلك"
 SITE = "https://adhamhatem05.github.io/phones"
-ICON = SITE + "/icon.svg"
+ICON = SITE + "/og.png"
 
 HEAD = ("<script>try{if(localStorage.getItem('phones-theme')==='light')"
         "document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>")
@@ -64,7 +64,7 @@ def write_sitemap(idx, years, families):
     urls = [SITE + "/", SITE + "/poll.html", SITE + "/compare.html", SITE + "/coming.html", SITE + "/about.html"]
     urls += [SITE + "/year/%s/" % y for y in years]
     urls += [SITE + "/family/%s/" % f["slug"] for f in families]
-    urls += [SITE + "/phone.html?p=" + quote(p["slug"], safe="") for p in idx if not p.get("coming")]
+    urls += [SITE + "/p/" + quote(p["slug"], safe="") + "/" for p in idx if not p.get("coming")]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:

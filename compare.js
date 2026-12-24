@@ -86,7 +86,7 @@
     var R=rowsFor(), out=[];
     out.push('<div class="onlydiff"><input type="checkbox" id="od"'+(onlyDiff?' checked':'')+'><label for="od">اعرض الاختلافات بس</label></div>');
     out.push('<div class="tscroll"><table class="ctable"><thead><tr><th class="lab">الخاصية</th>');
-    slugs.forEach(function(s){ var p=phones[s]; out.push('<th><a href="phone.html?p='+encodeURIComponent(s)+'">'+esc(p.name)+'</a><div style="font-weight:400;color:var(--muted);font-size:11px">'+fmtDate(p.announced)+'</div></th>'); });
+    slugs.forEach(function(s){ var p=phones[s]; out.push('<th><a href="p/'+encodeURIComponent(s)+'/">'+esc(p.name)+'</a><div style="font-weight:400;color:var(--muted);font-size:11px">'+fmtDate(p.announced)+'</div></th>'); });
     out.push('</tr></thead><tbody>');
     R.order.forEach(function(k){
       var it=R.map[k];

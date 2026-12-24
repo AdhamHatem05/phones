@@ -36,6 +36,7 @@ jobs:
           python3 build/families.py
           python3 build/reviews.py
           python3 build/pages.py
+          python3 build/phone_pages.py
 
       - name: حفظ الملفات المشتقة
         id: save

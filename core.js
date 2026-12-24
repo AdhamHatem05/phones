@@ -79,7 +79,7 @@
   /* \u0627\u0644\u0646\u0638\u0631\u0629 \u0627\u0644\u0633\u0631\u064a\u0639\u0629: \u0644\u0648\u062d\u0629 \u0643\u0628\u064a\u0631\u0629 \u0628\u062a\u0627\u062e\u062f \u0645\u0639\u0638\u0645 \u0627\u0644\u0634\u0627\u0634\u0629 */
   DL.peek=function(p){
     var sc=DL.score(p), ps=DL.priceStr(p);
-    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var href='p/'+encodeURIComponent(p.slug)+'/';
     var kick=[p.brand,(p.announced||'').slice(0,4),p.fiveg?'5G':''].filter(Boolean).map(function(x){return DL.esc(x);}).join(' \u00b7 ');
     var allv=DL.variants(p);
     var vs=allv.slice(0,5).map(function(v){
@@ -119,7 +119,7 @@
     } else if(!rows && kind==='unknown'){
       rows='<div class="v"><span>\u0627\u0644\u0633\u0639\u0631</span><b class="na">\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641</b></div>';
     }
-    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var href='p/'+encodeURIComponent(p.slug)+'/';
     return '<article class="item'+(opt.cls?' '+opt.cls:'')+'">'
       +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy"></a>'
       +'<a class="title" href="'+href+'">'+DL.esc(p.name)+'</a>'
@@ -131,7 +131,7 @@
   };
   /* كارت «قادم»: بادج واضح، سعر غير معروف، آخر تحديث، والمصدر */
   DL.comingCard=function(p){
-    var href='phone.html?p='+encodeURIComponent(p.slug);
+    var href='p/'+encodeURIComponent(p.slug)+'/';
     var src=(p.sources&&p.sources[0])?p.sources[0]:null;
     return '<article class="item coming">'
       +'<a class="cover" href="'+href+'" tabindex="-1" aria-hidden="true">'

@@ -15,7 +15,7 @@
     /* قايمة سريعة في الشريط الجانبي */
     var side=$('cmList');
     if(side) side.innerHTML=list.map(function(p){
-      return '<a href="phone.html?p='+encodeURIComponent(p.slug)+'">'+esc(p.name)+'<span>قادم</span></a>';
+      return '<a href="p/'+encodeURIComponent(p.slug)+'/">'+esc(p.name)+'<span>قادم</span></a>';
     }).join('');
 
     /* كل المصادر مرة واحدة، من غير تكرار */

@@ -2,8 +2,8 @@
 
 /* auto-fill مش auto-fit: الكارت بيفضل بنفس المقاس مهما كان عدد الخيارات،
    بدل ما خيارين يتفردوا على عرض الصفحة ويبقى جواهم فراغ كبير */
-.polls{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:9px;margin:0}
-.polls.wide{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+.polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(192px,232px));justify-content:center;gap:9px;margin:0}
+.polls.wide{grid-template-columns:repeat(auto-fit,minmax(232px,270px))}
 
 .popt{
   position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch;

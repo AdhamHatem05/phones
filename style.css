@@ -556,7 +556,7 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 .pk .br i{font-style:normal;color:var(--dim);white-space:nowrap;flex:0 0 auto}
 .pk .br b{font-weight:600;color:var(--ink);text-align:end;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-variant-numeric:tabular-nums}
-.pk .br.pr b{color:var(--red2);font-weight:700}
+.pk .br.pr{display:none} /* السعر بيظهر مرة واحدة كبيرة تحت، مش مكرر في الشبكة */
 .pk .br.pr.na b{color:var(--warn);font-weight:400;font-size:11px}
 .pk-verdict{font-size:12px;line-height:1.85;color:var(--soft);border-inline-start:2px solid var(--line);
   padding-inline-start:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

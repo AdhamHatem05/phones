@@ -3,7 +3,7 @@
 import json, os, re, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TITLE = "{t} | دليل الموبايلات"
+TITLE = "{t} | موبايلك"
 
 HEAD = ("<script>try{if(localStorage.getItem('phones-theme')==='light')"
         "document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>")
@@ -18,7 +18,7 @@ TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 </head><body>
 <script>window.SECTION={section};</script>
 <header class="top"><div class="wrap">
-  <a class="logo" href="index.html">دليل الموبايلات</a>
+  <a class="logo" href="index.html">موبايلك</a>
   <nav><a href="index.html">الرئيسية</a><a href="index.html#years">السنوات</a><a href="index.html#fams">الموديلات</a><a href="compare.html">مقارنة</a></nav>
   <form class="sbox" id="sform" role="search"><input id="q" type="search" enterkeyhint="search" placeholder="ابحث داخل القسم…" autocomplete="off" aria-label="بحث"></form>
   <span class="meta" id="topMeta"></span>

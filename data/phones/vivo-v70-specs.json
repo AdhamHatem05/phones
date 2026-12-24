@@ -1,1 +1,277 @@
-{"slug": "vivo-v70-specs", "name": "Vivo V70", "url": "https://mobizil.com/vivo-v70-specs/", "brand": "فيفو", "brand_key": "vivo", "announced": "2026-02-19", "announced_raw": "19 فبراير 2026", "status": "متاح للبيع", "screen_type": "AMOLED", "screen_inch": 6.59, "chipset_short": "Snapdragon 7 Gen 4", "ram_gb": 8, "storage_gb": 256, "main_cam_mp": 50, "selfie_mp": 50, "battery_mah": 6500, "charge_w": 90, "weight": "194 جرام", "fiveg": true, "gens": ["2G", "3G", "4G", "5G"], "price_egp": [], "price_egp_min": null, "price_other": [], "price_updated": "23-11-2026", "read_date": "2026-12-23", "sections": [{"name": "نبذة", "fields": [{"label": "تاريخ الإعلان", "value": "19 فبراير 2026"}, {"label": "التوفر", "value": "متاح للبيع"}]}, {"name": "الشبكة", "fields": [{"label": "أجيال الشبكة", "value": "2G · 3G · 4G · 5G"}, {"label": "نوع الشريحة", "value": "Nano SIM"}]}, {"name": "الجسم والخامات", "fields": [{"label": "الأبعاد", "value": "157.5x74.3x7.6 ملم"}, {"label": "الوزن", "value": "194 جرام"}, {"label": "خامة الظهر", "value": "زجاج مع إطار من الالمونيوم"}, {"label": "الألوان", "value": "البني المائل للأحمر - الرمادي الرملي"}]}, {"name": "الشاشة", "fields": [{"label": "النوع", "value": "AMOLED"}, {"label": "المقاس", "value": "6.59 بوصة بها ثقب"}, {"label": "الدقة", "value": "1260x2750 بكسل"}, {"label": "الألوان", "value": "1 مليار لون"}, {"label": "كثافة البكسل", "value": "459 بكسل"}, {"label": "حماية الشاشة", "value": "Schott Xensation Core"}, {"label": "خصائص أخرى", "value": "HDR10+ 120Hz"}]}, {"name": "الكاميرا", "fields": [{"label": "الخلفية", "value": "ثلاثية الاولى 50 م.ب بفتحة عدسة F/1.9 بمثبت بصري OIS والثانية 50 م.ب للتقريب بفتحة عدسة F/2.7 بمثبت بصري OIS والثالثة 8 م.ب للتصوير الواسع بفتحة عدسة F/2.2"}, {"label": "الفيديو", "value": "4K@30/60fps, 1080p@30/60fps"}, {"label": "خصائص الكاميرا", "value": "panorama, HDR"}, {"label": "فلاش", "value": "فلاش ليد"}, {"label": "الأمامية", "value": "50 ميجا بيكسل بفتحة عدسة F/2.0"}]}, {"name": "الأداء والذاكرة", "fields": [{"label": "المعالج", "value": "ثماني النواة Snapdragon 7 Gen 4 بتكنولوجيا 4 نانو"}, {"label": "كرت الرسوميات", "value": "Adreno 722"}, {"label": "الذاكرة العشوائية", "value": "8 أو 12 جيجا رام"}, {"label": "مساحة التخزين", "value": "256 أو 512 جيجا بايت"}, {"label": "كارت الميموري", "value": "لا يدعم الهاتف تركيب كارت ميموري"}, {"label": "بصمة الإصبع", "value": "في الأمام/بالشاشة"}, {"label": "المستشعرات", "value": "البصمة ( الترا سونيك ) , التسارع , القرب , البوصلة , الجيروسكوب"}]}, {"name": "النظام", "fields": [{"label": "نظام التشغيل", "value": "أندرويد 16"}, {"label": "واجهة الاستخدام", "value": "OriginOS 6"}]}, {"name": "البطارية والشحن", "fields": [{"label": "السعة", "value": "6500 مللي امبير"}, {"label": "قابلية الإزالة", "value": "غير قابلة للازالة"}, {"label": "قوة الشاحن", "value": "90 واط ( الشاحن مرفق بالعلبة )"}]}, {"name": "الاتصال والمنافذ", "fields": [{"label": "بلوتوث", "value": "v5.4"}, {"label": "واي فاي", "value": "Wi-Fi 802.11 a/b/g/n/ac, dual-band"}, {"label": "USB", "value": "USB Type-C, OTG"}, {"label": "GPS", "value": "GPS, GALILEO, GLONASS, QZSS, BDS, NavIC"}]}, {"name": "الصوت", "fields": [{"label": "السماعات", "value": "Stereo / سماعتين"}, {"label": "مدخل سماعات", "value": "لا يدعم"}, {"label": "سماعات في العلبة", "value": "لا ![مراجعة الموبايل على اليوتيوب](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGRhdGEtdT0iaHR0cHMlM0ElMkYlMkZpMy55dGltZy5jb20lMkZ2aSUyRjg1UGduV19YazF3JTJGbXFkZWZhdWx0LmpwZyIgZGF0YS13PSIxIiBkYXRhLWg9IjEiIGRhdGEtYmlwPSIiPjwvc3ZnPg==)"}]}], "empty_fields": ["شريحتين", "مقاومة الماء", "لمبة إشعارات", "شحن سريع", "شحن لاسلكي", "هوت سبوت", "NFC", "أشعة تحت الحمراء", "راديو FM"], "variants": [{"ram": 8, "storage": 256, "price": null, "currency": null, "variant_text": "", "price_updated": "23-11-2026", "read_date": "2026-12-23"}], "summary": "شاشة AMOLED 6.59 بوصة، معالج Snapdragon 7 Gen 4، 8 جيجا رام و256 جيجا تخزين، كاميرا خلفية 50 ميجا، بطارية 6500 مللي أمبير بشحن 90 واط."}
+{
+ "slug": "vivo-v70-specs",
+ "name": "Vivo V70",
+ "url": "https://mobizil.com/vivo-v70-specs/",
+ "brand": "فيفو",
+ "brand_key": "vivo",
+ "announced": "2026-02-19",
+ "announced_raw": "19 فبراير 2026",
+ "status": "متاح للبيع",
+ "screen_type": "AMOLED",
+ "screen_inch": 6.59,
+ "chipset_short": "Snapdragon 7 Gen 4",
+ "ram_gb": 8,
+ "storage_gb": 256,
+ "main_cam_mp": 50,
+ "selfie_mp": 50,
+ "battery_mah": 6500,
+ "charge_w": 90,
+ "weight": "194 جرام",
+ "fiveg": true,
+ "gens": [
+  "2G",
+  "3G",
+  "4G",
+  "5G"
+ ],
+ "price_egp": [
+  {
+   "variant": "256 جيجا مع 8 جيجا رام",
+   "amount": 32899,
+   "currency": "جنية",
+   "text": "Amazon.eg: EGP 32,899.00 للنسخة 256 جيجا / 8 جيجا رام — متوفر"
+  }
+ ],
+ "price_egp_min": 32899,
+ "price_other": [],
+ "price_updated": "",
+ "read_date": "2026-12-24",
+ "sections": [
+  {
+   "name": "نبذة",
+   "fields": [
+    {
+     "label": "تاريخ الإعلان",
+     "value": "19 فبراير 2026"
+    },
+    {
+     "label": "التوفر",
+     "value": "متاح للبيع"
+    }
+   ]
+  },
+  {
+   "name": "الشبكة",
+   "fields": [
+    {
+     "label": "أجيال الشبكة",
+     "value": "2G · 3G · 4G · 5G"
+    },
+    {
+     "label": "نوع الشريحة",
+     "value": "Nano SIM"
+    }
+   ]
+  },
+  {
+   "name": "الجسم والخامات",
+   "fields": [
+    {
+     "label": "الأبعاد",
+     "value": "157.5x74.3x7.6 ملم"
+    },
+    {
+     "label": "الوزن",
+     "value": "194 جرام"
+    },
+    {
+     "label": "خامة الظهر",
+     "value": "زجاج مع إطار من الالمونيوم"
+    },
+    {
+     "label": "الألوان",
+     "value": "البني المائل للأحمر - الرمادي الرملي"
+    }
+   ]
+  },
+  {
+   "name": "الشاشة",
+   "fields": [
+    {
+     "label": "النوع",
+     "value": "AMOLED"
+    },
+    {
+     "label": "المقاس",
+     "value": "6.59 بوصة بها ثقب"
+    },
+    {
+     "label": "الدقة",
+     "value": "1260x2750 بكسل"
+    },
+    {
+     "label": "الألوان",
+     "value": "1 مليار لون"
+    },
+    {
+     "label": "كثافة البكسل",
+     "value": "459 بكسل"
+    },
+    {
+     "label": "حماية الشاشة",
+     "value": "Schott Xensation Core"
+    },
+    {
+     "label": "خصائص أخرى",
+     "value": "HDR10+ 120Hz"
+    }
+   ]
+  },
+  {
+   "name": "الكاميرا",
+   "fields": [
+    {
+     "label": "الخلفية",
+     "value": "ثلاثية الاولى 50 م.ب بفتحة عدسة F/1.9 بمثبت بصري OIS والثانية 50 م.ب للتقريب بفتحة عدسة F/2.7 بمثبت بصري OIS والثالثة 8 م.ب للتصوير الواسع بفتحة عدسة F/2.2"
+    },
+    {
+     "label": "الفيديو",
+     "value": "4K@30/60fps, 1080p@30/60fps"
+    },
+    {
+     "label": "خصائص الكاميرا",
+     "value": "panorama, HDR"
+    },
+    {
+     "label": "فلاش",
+     "value": "فلاش ليد"
+    },
+    {
+     "label": "الأمامية",
+     "value": "50 ميجا بيكسل بفتحة عدسة F/2.0"
+    }
+   ]
+  },
+  {
+   "name": "الأداء والذاكرة",
+   "fields": [
+    {
+     "label": "المعالج",
+     "value": "ثماني النواة Snapdragon 7 Gen 4 بتكنولوجيا 4 نانو"
+    },
+    {
+     "label": "كرت الرسوميات",
+     "value": "Adreno 722"
+    },
+    {
+     "label": "الذاكرة العشوائية",
+     "value": "8 أو 12 جيجا رام"
+    },
+    {
+     "label": "مساحة التخزين",
+     "value": "256 أو 512 جيجا بايت"
+    },
+    {
+     "label": "كارت الميموري",
+     "value": "لا يدعم الهاتف تركيب كارت ميموري"
+    },
+    {
+     "label": "بصمة الإصبع",
+     "value": "في الأمام/بالشاشة"
+    },
+    {
+     "label": "المستشعرات",
+     "value": "البصمة ( الترا سونيك ) , التسارع , القرب , البوصلة , الجيروسكوب"
+    }
+   ]
+  },
+  {
+   "name": "النظام",
+   "fields": [
+    {
+     "label": "نظام التشغيل",
+     "value": "أندرويد 16"
+    },
+    {
+     "label": "واجهة الاستخدام",
+     "value": "OriginOS 6"
+    }
+   ]
+  },
+  {
+   "name": "البطارية والشحن",
+   "fields": [
+    {
+     "label": "السعة",
+     "value": "6500 مللي امبير"
+    },
+    {
+     "label": "قابلية الإزالة",
+     "value": "غير قابلة للازالة"
+    },
+    {
+     "label": "قوة الشاحن",
+     "value": "90 واط ( الشاحن مرفق بالعلبة )"
+    }
+   ]
+  },
+  {
+   "name": "الاتصال والمنافذ",
+   "fields": [
+    {
+     "label": "بلوتوث",
+     "value": "v5.4"
+    },
+    {
+     "label": "واي فاي",
+     "value": "Wi-Fi 802.11 a/b/g/n/ac, dual-band"
+    },
+    {
+     "label": "USB",
+     "value": "USB Type-C, OTG"
+    },
+    {
+     "label": "GPS",
+     "value": "GPS, GALILEO, GLONASS, QZSS, BDS, NavIC"
+    }
+   ]
+  },
+  {
+   "name": "الصوت",
+   "fields": [
+    {
+     "label": "السماعات",
+     "value": "Stereo / سماعتين"
+    },
+    {
+     "label": "مدخل سماعات",
+     "value": "لا يدعم"
+    },
+    {
+     "label": "سماعات في العلبة",
+     "value": "لا ![مراجعة الموبايل على اليوتيوب](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGRhdGEtdT0iaHR0cHMlM0ElMkYlMkZpMy55dGltZy5jb20lMkZ2aSUyRjg1UGduV19YazF3JTJGbXFkZWZhdWx0LmpwZyIgZGF0YS13PSIxIiBkYXRhLWg9IjEiIGRhdGEtYmlwPSIiPjwvc3ZnPg==)"
+    }
+   ]
+  }
+ ],
+ "empty_fields": [
+  "شريحتين",
+  "مقاومة الماء",
+  "لمبة إشعارات",
+  "شحن سريع",
+  "شحن لاسلكي",
+  "هوت سبوت",
+  "NFC",
+  "أشعة تحت الحمراء",
+  "راديو FM"
+ ],
+ "variants": [
+  {
+   "ram": 8,
+   "storage": 256,
+   "price": 32899,
+   "currency": "جنية",
+   "variant_text": "256 جيجا مع 8 جيجا رام",
+   "price_updated": "",
+   "read_date": "2026-12-24"
+  }
+ ],
+ "summary": "شاشة AMOLED 6.59 بوصة، معالج Snapdragon 7 Gen 4، 8 جيجا رام و256 جيجا تخزين، كاميرا خلفية 50 ميجا، بطارية 6500 مللي أمبير بشحن 90 واط.",
+ "edited_at": "2026-12-24",
+ "price_source": {
+  "name": "Amazon.eg",
+  "url": "https://www.amazon.eg/-/en/V70-Android-Display-Smartphone-6-78-Inch/dp/B0HC4969BX",
+  "read_date": "2026-12-24"
+ },
+ "price_source_note": "السعر من Amazon.eg مش من صفحة المصدر (موبيزل)."
+}

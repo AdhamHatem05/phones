@@ -124,6 +124,8 @@
     var dates = priced.length
       ? 'آخر تحديث للسعر عند المصدر: '+(p.price_updated?esc(dmy(p.price_updated)):'غير مذكور')+'<br>قرأناه في: '+esc(dmy(p.read_date))
       : 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في '+esc(dmy(p.read_date));
+    if(p.price_source&&p.price_source.url) dates+='<br>السعر ده من <a href="'+esc(p.price_source.url)+'" target="_blank" rel="nofollow noopener">'+esc(p.price_source.name||'متجر')+'</a>'+(p.price_source.read_date?' · قرأناه في '+esc(dmy(p.price_source.read_date)):'');
+    if(p.variant_note) dates+='<br>'+esc(p.variant_note);
     if(p.edited_at) dates+='<br>فيه تعديلات من إدارة الموقع بتاريخ '+esc(dmy(p.edited_at))+'، مش منقولة من المصدر.';
     priceHTML+='<div class="dates">'+dates+(p.url?'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a>':'')+'</div>';
     }

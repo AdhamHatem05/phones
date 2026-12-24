@@ -5,8 +5,12 @@ import json, os, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = "{t} | دليل الموبايلات"
 
+HEAD = ("<script>try{if(localStorage.getItem('phones-theme')==='light')"
+        "document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>")
+
 TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{head}
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <base href="../../">
@@ -18,6 +22,7 @@ TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
   <nav><a href="index.html">الرئيسية</a><a href="index.html#years">السنوات</a><a href="index.html#fams">الموديلات</a><a href="compare.html">مقارنة</a></nav>
   <form class="sbox" id="sform" role="search"><input id="q" type="search" enterkeyhint="search" placeholder="ابحث داخل القسم…" autocomplete="off" aria-label="بحث"></form>
   <span class="meta" id="topMeta"></span>
+  <div class="tswitch" id="themeSwitch" role="group" aria-label="وضع العرض"><button type="button" data-theme-set="light" aria-pressed="false" title="الوضع الفاتح"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg><span>فاتح</span></button><button type="button" data-theme-set="dark" aria-pressed="true" title="الوضع الغامق"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.7A8.6 8.6 0 1 1 9.3 3.6a6.9 6.9 0 0 0 11.1 11.1z"/></svg><span>غامق</span></button></div>
 </div></header>
 <div class="wrap">
   <div class="crumb" id="crumb"></div>
@@ -28,7 +33,7 @@ TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
   </footer>
 </div>
 <script src="core.js"></script><script src="section.js"></script>
-</body></html>
+<script src="theme.js"></script></body></html>
 """
 
 def write(path, html):
@@ -55,7 +60,7 @@ def main():
                 "ومواصفات كاملة وتقييم تحريري لكل واحد." % (y, len(phones)))
         if prices:
             desc += " أقل سعر منشور %d جنية." % min(prices)
-        html = TPL.format(title=TITLE.format(t="موبايلات " + y + " — أسعار ومواصفات"), desc=desc,
+        html = TPL.format(title=TITLE.format(t="موبايلات " + y + " — أسعار ومواصفات"), desc=desc, head=HEAD,
                           section='{kind:"year",value:"%s"}' % y)
         write(os.path.join(ROOT, "year", y, "index.html"), html)
         made.append("year/%s/" % y)
@@ -64,7 +69,7 @@ def main():
         phones = [p for p in idx if p.get("fam") == f["slug"]]
         desc = ("عيلة %s من %s: %d موبايل (%s) بأسعارهم ومواصفاتهم وتقييم كل واحد."
                 % (f["name"], f["brand"], len(phones), " / ".join(f["years"])))
-        html = TPL.format(title=TITLE.format(t=f["name"] + " — " + f["brand"] + " — أسعار ومواصفات"), desc=desc,
+        html = TPL.format(title=TITLE.format(t=f["name"] + " — " + f["brand"] + " — أسعار ومواصفات"), desc=desc, head=HEAD,
                           section='{kind:"family",value:"%s"}' % f["slug"])
         write(os.path.join(ROOT, "family", f["slug"], "index.html"), html)
         made.append("family/%s/" % f["slug"])

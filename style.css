@@ -162,7 +162,7 @@ footer a{color:var(--red2)}
   .fbtn{order:2;margin-inline-start:auto}
   .sbox{order:3;flex:1 1 100%;max-width:none}
   .top .meta{display:none}
-  .logo svg{height:21px}
+  .logo{--logo-h:21px}
 }
 .rvcol.con li.nt:before{content:""}
 .rvcol li.nt{color:var(--dim);font-size:10.5px}

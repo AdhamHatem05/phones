@@ -36,7 +36,7 @@
   });
 
   function paint(p){
-    document.title=p.name+' — المواصفات والسعر | دليل الموبايلات';
+    document.title=p.name+' — المواصفات والسعر | موبايلك';
     PNAME=p.name; CURRENT=p.slug; setCrumb();
     var src=document.getElementById('srcLink');
     if(p.url){ src.href=p.url; }
@@ -106,7 +106,7 @@
     var basis=r.basis==='value';
     function list(a){ return (a||[]).map(function(t){return '<li><span>'+esc(t)+'</span></li>';}).join(''); }
     host.innerHTML='<section class="rv">'
-      +'<div class="rvh"><h2>تقييم دليل الموبايلات</h2>'
+      +'<div class="rvh"><h2>تقييم موبايلك</h2>'
       +'<span class="rvbr">'+(basis?('فئة السعر: '+esc(r.bracket)):'مفيش سعر منشور')+'</span>'
       +'<span class="rvnote">'+(basis?'نسبة لفئة السعر':'على المواصفات لوحدها')+'</span></div>'
       +'<div class="rvb">'

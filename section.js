@@ -36,7 +36,7 @@
     var fam=S.kind==='family'?DL.famBySlug[S.value]:null;
     var base;
     if(S.kind==='family'){
-      if(!fam){ document.title='القسم مش موجود — دليل الموبايلات'; $('page').innerHTML='<div class="empty">القسم ده مش موجود. <a href="index.html">ارجع للرئيسية</a>.</div>'; return; }
+      if(!fam){ document.title='القسم مش موجود — موبايلك'; $('page').innerHTML='<div class="empty">القسم ده مش موجود. <a href="index.html">ارجع للرئيسية</a>.</div>'; return; }
       base=DL.data.filter(function(p){return p.fam===fam.slug;});
     } else {
       base=DL.data.filter(function(p){return p.announced.slice(0,4)===S.value;});

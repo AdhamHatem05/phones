@@ -535,8 +535,8 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
   opacity:0;pointer-events:none;transition:opacity .18s linear}
 :root[data-theme="light"] .pk{background:rgba(223,227,233,.46)}
 .pk.on{opacity:1;pointer-events:auto}
-.pk-in{width:min(1200px,94vw);height:min(72vh,680px);max-height:calc(100dvh - 40px);display:grid;
-  grid-template-columns:minmax(0,50%) minmax(0,50%);
+.pk-in{width:clamp(700px,60vw,900px);height:min(64vh,600px);max-height:calc(100dvh - 40px);display:grid;
+  grid-template-columns:minmax(0,46%) minmax(0,54%);
   background:var(--panel);background:color-mix(in srgb,var(--panel) 94%,transparent);
   border:1px solid var(--lineh);border-radius:20px;overflow:hidden;
   box-shadow:0 30px 90px rgba(0,0,0,.42);
@@ -545,20 +545,20 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 .pk-media{position:relative;display:flex;align-items:center;justify-content:center;padding:5% 7%;min-width:0;min-height:0;overflow:hidden;
   background:radial-gradient(58% 48% at 50% 46%,rgba(232,64,47,.10),transparent 72%)}
 .pk-media img{flex:1 1 auto;min-height:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 38px rgba(0,0,0,.34))}
-.pk-body{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:26px 30px 16px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.pk-body{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:22px 24px 14px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .pk-sub{font-size:12px;color:var(--muted);margin-top:1px}
 .pk-kick{font-size:10.5px;letter-spacing:.4px;color:var(--dim)}
-.pk-name{font-size:29px;line-height:1.25;font-weight:700;color:var(--strong)}
-.pk-specs{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;
+.pk-name{font-size:26px;line-height:1.25;font-weight:700;color:var(--strong)}
+.pk-specs{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;
   border-top:1px solid var(--line);padding-top:6px;align-content:start}
-.pk .br{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;
-  font-size:13px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.pk .br{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;
+  font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line2)}
 .pk .br i{font-style:normal;color:var(--dim);white-space:nowrap;flex:0 0 auto}
 .pk .br b{font-weight:600;color:var(--ink);text-align:end;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-variant-numeric:tabular-nums}
 .pk .br.pr{display:none} /* السعر بيظهر مرة واحدة كبيرة تحت، مش مكرر في الشبكة */
 .pk .br.pr.na b{color:var(--warn);font-weight:400;font-size:11px}
-.pk-verdict{font-size:12px;line-height:1.85;color:var(--soft);border-inline-start:2px solid var(--line);
+.pk-verdict{font-size:11.5px;line-height:1.8;color:var(--soft);border-inline-start:2px solid var(--line);
   padding-inline-start:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pk-vers{padding-top:2px}
 .pk-vh{font-size:10px;letter-spacing:.4px;color:var(--dim);margin-bottom:4px}
@@ -567,7 +567,7 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 .pk .v b.na{color:var(--warn)}
 .pk-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   padding-top:12px;border-top:1px solid var(--line)}
-.pk-price{font-size:21px;font-weight:700;color:var(--strong);font-variant-numeric:tabular-nums}
+.pk-price{font-size:19px;font-weight:700;color:var(--strong);font-variant-numeric:tabular-nums}
 .pk-price i{font-style:normal;font-size:10px;color:var(--dim);font-weight:400;margin-inline-end:4px}
 .pk-price.na{font-size:13px;color:var(--warn);font-weight:400}
 .pk-sc{font-size:14px;font-weight:700;color:var(--strong);border:1px solid var(--line);

@@ -25,6 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # تاريخ كامل: الدفع بيتبني على rebase، والـ clone الضحل بيفشل معاه
+          fetch-depth: 0
 
       - name: تشغيل سكربتات البناء
         run: |
@@ -43,11 +46,24 @@ jobs:
           if git diff --cached --quiet; then
             echo "مفيش تغييرات في الملفات المشتقة"
             echo "changed=0" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "بناء تلقائي: الفهرس والعائلات والتقييمات وصفحات الأقسام"
-            git push || (git pull --rebase --autostash && git push)
-            echo "changed=1" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          git commit -m "بناء تلقائي: الفهرس والعائلات والتقييمات وصفحات الأقسام"
+
+          # لو حد دفع في نفس اللحظة، بنجيب آخر main ونعيد المحاولة بدل ما الـ job يفشل
+          pushed=0
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then pushed=1; break; fi
+            echo "المحاولة $i فشلت، بنجيب آخر نسخة من main ونعيد"
+            git pull --rebase --autostash origin main || git rebase --abort || true
+            sleep 4
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "الدفع فشل بعد 5 محاولات"
+            exit 1
+          fi
+          echo "changed=1" >> "$GITHUB_OUTPUT"
 
       # كوميت البوت مش بيفتح الوركفلو بتاع النشر لوحده، فبنطلبه بنفسنا.
       - name: طلب نشر الموقع

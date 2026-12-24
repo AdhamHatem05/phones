@@ -128,7 +128,13 @@
     priceHTML+='<div class="dates">'+dates+(p.url?'<br><a href="'+esc(p.url)+'" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر</a>':'')+'</div>';
     }
 
-    var specsHTML=p.sections.map(function(s){
+    /* قسم «المتوقع من التسريبات» بيتعرض في «قادم» بس. البيانات بتفضل في السجل، بس مش بتتعرض
+       على صفحة موبايل نزل فعلاً. */
+    var shownSections=(p.sections||[]).filter(function(s){
+      if(p.coming) return true;
+      return String(s.name||'').indexOf('المتوقع من التسريبات')!==0;
+    });
+    var specsHTML=shownSections.map(function(s){
       return '<section class="sec"><h3>'+esc(s.name)+'</h3><dl>'+s.fields.map(function(f){
         return '<dt>'+esc(f.label)+'</dt><dd>'+esc(clean(f.value))+'</dd>';
       }).join('')+'</dl></section>';

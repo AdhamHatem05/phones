@@ -36,7 +36,7 @@ a:hover{color:var(--red2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px 12px}
 .item{background:transparent;border:0;padding:0;display:flex;flex-direction:column}
 .item:hover{background:transparent}
-.cover{position:relative;display:block;background:var(--tile);border:1px solid var(--tileline);border-radius:7px;aspect-ratio:1/1;overflow:hidden}
+.cover{position:relative;display:block;background:transparent;border:0;border-radius:7px;aspect-ratio:1/1;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:contain;display:block;padding:9px}
 .title{display:block;font-size:12px;font-weight:600;color:var(--strong);margin:7px 0 1px;line-height:1.4;height:2.8em;overflow:hidden}
 .item:hover .title{color:var(--red2)}
@@ -457,9 +457,8 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 @media(hover:none){.board{display:none}}
 
 /* الكارت: صورة على خلفية خفيفة، وباقي النص على الصفحة نفسها من غير حدود */
-.item .cover{transition:border-color var(--t1) linear,box-shadow var(--t1) linear}
 .item:active{border-color:transparent;background:transparent}
-.item:active .cover{border-color:var(--red)}
+.item:active .cover img{transform:scale(.985)}
 
 /* العنوان الافتتاحي */
 .mast{padding:2px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
@@ -476,7 +475,7 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 .front .fcard{min-height:296px}
 .fcard{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .fcard.f-lead{flex-direction:row}
-.fimg{display:block;position:relative;flex:0 0 auto;overflow:hidden;background:radial-gradient(70% 60% at 50% 38%,rgba(232,64,47,.075),transparent 70%),var(--tile)}
+.fimg{display:block;position:relative;flex:0 0 auto;overflow:hidden;background:radial-gradient(70% 60% at 50% 38%,rgba(232,64,47,.055),transparent 72%)}
 .fcard:not(.f-lead) .fimg{width:100%;flex:1 1 auto;min-height:118px}
 .f-lead .fimg{flex:0 0 44%;align-self:stretch;border-inline-end:1px solid var(--line2)}
 .fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:9px}
@@ -499,7 +498,6 @@ a:active .cover img,.item:active .cover img{transform:scale(1.03)}
 /* الماوس: رفعة خفيفة للصورة بس، من غير ظل صندوق */
 @media(hover:hover) and (pointer:fine){
   .item:hover{transform:none;box-shadow:none}
-  .item:hover .cover{border-color:var(--lineh)}
   .item:hover .cover img{transform:scale(1.04)}
   .fcard:hover{border-color:var(--lineh)}
 }

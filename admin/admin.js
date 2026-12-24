@@ -520,6 +520,16 @@
         S.draft.price_unknown = true;
         S.draft.rumor_updated = S.draft.rumor_updated || today();
         if (!S.draft.status || String(S.draft.status).indexOf('قادم') < 0) S.draft.status = 'قادم — غير معلن رسميًا';
+      } else {
+        /* الموبايل نزل: بنشيل كل اللي يخص «قادم» عشان ميفضلش بادج أو «سعر غير معروف» على صفحته */
+        S.draft.badge = '';
+        S.draft.price_note = '';
+        S.draft.price_unknown = false;
+        S.draft.rumor_updated = '';
+        S.draft.rumor_line = '';
+        S.draft.sources = [];
+        if (String(S.draft.img || '').indexOf('img/coming/') === 0) S.draft.img = 'img/photos/placeholder.svg';
+        if (String(S.draft.status || '').indexOf('قادم') >= 0) S.draft.status = 'متاح للبيع';
       }
       renderEdit();
     };

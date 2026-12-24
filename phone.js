@@ -22,7 +22,7 @@
     if(tag==='link'){ el.setAttribute('href',val); } else { el.setAttribute('content',val); }
   }
   function seo(p){
-    var url=SITE+'phone.html?p='+encodeURIComponent(p.slug);
+    var url=SITE+'p/'+encodeURIComponent(p.slug)+'/';
     var title=document.title;
     var desc=p.summary||'';
     setTag('link','rel','canonical',url);
@@ -38,6 +38,7 @@
     if(desc) product.description=desc;
     if(p.announced) product.releaseDate=p.announced;
     var ph=PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg');
+    /* صورة المشاركة بتتكتب في الصفحة الثابتة نفسها (jpg)، فمش بنستبدلها بالـ webp هنا */
     try{ product.image=[new URL(ph,SITE).href]; }catch(e){}
     if(p.price_egp_min!=null){
       var offer={'@type':'Offer','price':String(p.price_egp_min),'priceCurrency':'EGP','url':url};
@@ -71,7 +72,8 @@
   function cmpGet(){ try{ return JSON.parse(localStorage.getItem('cmp')||'[]'); }catch(e){ return []; } }
   function cmpSet(v){ localStorage.setItem('cmp',JSON.stringify(v)); }
 
-  var slug=new URLSearchParams(location.search).get('p');
+  /* الصفحات الثابتة /p/<slug>/ بتحط الـ slug في window.PHONE_SLUG، والروابط القديمة بتيجي ?p= */
+  var slug=window.PHONE_SLUG||new URLSearchParams(location.search).get('p');
   var box=document.getElementById('page');
 
   fetch('data/meta.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(m){
@@ -85,7 +87,7 @@
   });
 
   function paint(p){
-    document.title=p.name+' — المواصفات والسعر | موبايلك';
+    if(!window.PHONE_SLUG) document.title=p.name+' — المواصفات والسعر | موبايلك';
     PNAME=p.name; CURRENT=p.slug; setCrumb();
     P=p; seo(p);
     var src=document.getElementById('srcLink');

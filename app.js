@@ -1,4 +1,4 @@
-/* الصفحة الرئيسية: أقسام بالسنين وأقسام بالموديلات + الفلترة والبحث */
+/* الصفحة الرئيسية: الواجهة + أحدث الإضافات + الكتالوج الكامل + أقسام السنين والموديلات */
 (function(){
   var st={q:'',brand:null,g5:false,maxp:null,ram:null,stor:null,sort:'new'};
   function $(id){return document.getElementById(id);}
@@ -27,6 +27,63 @@
     return rows;
   }
 
+  /* ---------- العنوان والفهرس السريع ---------- */
+  function buildMast(){
+    var brands={};DL.data.forEach(function(p){brands[p.brand]=1;});
+    var priced=DL.data.filter(function(p){return DL.startPrice(p)!=null;}).length;
+    var years=DL.stats(DL.data).years;
+    var n=$('mastN'); if(n) n.textContent=DL.data.length;
+    var b=$('mastB'); if(b) b.textContent=Object.keys(brands).length;
+    var sub=$('mastSub');
+    if(sub) sub.innerHTML='من '+esc(DL.ym(years[0]+'-01'))+' لآخر '+esc(DL.ym(years[years.length-1]+'-12'))
+      +' · <b>'+priced+'</b> موبايل بسعر مصري منشور، والباقي بمواصفاته'
+      +' · الأسعار من موبيزل، آخر قراءة <b>'+DL.fd(DL.meta.read_date)+'</b>';
+  }
+
+  /* ---------- الواجهة: 3 مختارات مختلفة الحجم ---------- */
+  function frontCard(x){
+    var p=x.p, sc=DL.score(p), ps=DL.priceStr(p), rv=DL.reviews[p.slug]||{};
+    var pro=(rv.pros&&rv.pros[0])||'';
+    var specs=[];
+    if(p.screen_type||p.screen_inch) specs.push(((p.screen_type||'')+(p.screen_inch?' '+p.screen_inch+'″':'')).trim());
+    if(p.chipset_short) specs.push(p.chipset_short);
+    if(p.battery_mah) specs.push(p.battery_mah+' مللي');
+    var href='phone.html?p='+encodeURIComponent(p.slug);
+    return '<article class="fcard'+(x.lead?' f-lead':'')+'">'
+      +'<a class="fimg" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+DL.img(p)+'" alt="" loading="lazy"></a>'
+      +'<div class="fbody">'
+        +'<span class="kick">'+esc(x.label)+'</span>'
+        +'<a class="fname" href="'+href+'">'+esc(p.name)+'</a>'
+        +'<div class="fspec">'+esc(specs.join(' · '))+'</div>'
+        +(pro?'<div class="fpro">'+esc(pro)+'</div>':'')
+        +'<div class="fmeta">'
+          +(ps?'<span class="fprice"><i>من</i> '+esc(ps)+'</span>':'<span class="fprice na">مفيش سعر منشور</span>')
+          +(sc!=null?'<span class="fsc num">'+sc.toFixed(1)+'<i>/10</i></span>':'')
+          +(p.fiveg?'<span class="ftag">5G</span>':'')
+        +'</div>'
+      +'</div></article>';
+  }
+  function buildFront(){
+    var all=DL.data.slice();
+    var picks=[],used={};
+    function add(p,label,lead){
+      if(!p||used[p.slug]||picks.length>=3) return;
+      used[p.slug]=1; picks.push({p:p,label:label,lead:!!lead});
+    }
+    var newest=all.slice().sort(byNew)[0];
+    add(newest,'أحدث إضافة',true);
+    var rated=all.filter(function(p){return DL.score(p)!=null;}).sort(function(a,b){return DL.score(b)-DL.score(a);});
+    add(rated[0],'أعلى تقييم');
+    var priced=all.filter(function(p){return DL.startPrice(p)!=null;}).sort(function(a,b){return DL.startPrice(a)-DL.startPrice(b);});
+    add(priced[0],'أرخص سعر');
+    /* لو حصل تكرار في المختارات، نكمّل من الأعلى تقييماً */
+    for(var i=0;picks.length<3&&i<rated.length;i++) add(rated[i],'تقييم عالي');
+    if(!picks.length){ if($('front')) $('front').style.display='none'; return; }
+    $('frontGrid').innerHTML=picks.map(frontCard).join('');
+    var sub=$('frontSub');
+    if(sub) sub.textContent='3 موبايلات تبدأ بيهم: الأحدث، الأعلى تقييماً، والأرخص';
+  }
+
   /* ---------- أقسام السنين ---------- */
   function buildYears(){
     var y={};
@@ -34,12 +91,12 @@
     var keys=Object.keys(y).sort().reverse();
     var head='<div class="sechead"><h2>حسب سنة الإعلان</h2><span class="sub">'+keys.length+' سنة · '+DL.data.length+' موبايل</span></div>';
     $('years').innerHTML=head+keys.map(function(k){
-      var list=y[k].slice().sort(byNew), prev=list.slice(0,12), s=DL.stats(list);
+      var list=y[k].slice().sort(byNew), prev=list.slice(0,6), s=DL.stats(list);
       return '<div class="yrsec">'
         +'<div class="yrh"><h3>'+k+'</h3><span class="s">'+list.length+' موبايل · '+s.g5+' بدعم 5G'
-          +(s.min!=null?' · من '+s.min+' جنية':'')+' · '+s.fams+' عيلة</span>'
+          +(s.min!=null?' · من '+DL.n(s.min)+' جنية':'')+' · '+s.fams+' عيلة</span>'
         +'<a class="more" href="year/'+k+'/">صفحة '+k+' ←</a></div>'
-        +'<div class="grid">'+prev.map(DL.card).join('')+'</div>'
+        +'<div class="grid">'+prev.map(function(p){return DL.card(p);}).join('')+'</div>'
         +(list.length>prev.length?'<a class="yrf" href="year/'+k+'/">باقي '+(list.length-prev.length)+' موبايل في '+k+' — شوف كل '+k+' ←</a>':'')
         +'</div>';
     }).join('');
@@ -70,20 +127,6 @@
     }).join('')+'</div>';
   }
 
-  /* ---------- الشريط العلوي بالأرقام ---------- */
-  function buildStats(){
-    var brands={};DL.data.forEach(function(p){brands[p.brand]=1;});
-    var inFam=DL.data.filter(function(p){return p.fam;}).length;
-    var years=DL.stats(DL.data).years.length;
-    $('statbar').innerHTML=
-      '<div><b>'+DL.data.length+'</b> موبايل</div>'
-      +'<div><b>'+Object.keys(brands).length+'</b> ماركة</div>'
-      +'<div><b>'+DL.families.length+'</b> عيلة موديلات</div>'
-      +'<div><b>'+years+'</b> سنة</div>'
-      +'<div><b>'+inFam+'</b> داخل العائلات</div>'
-      +'<div class="rd">آخر قراءة للأسعار: '+DL.fd(DL.meta.read_date)+'</div>';
-  }
-
   /* ---------- أحدث الإضافات ---------- */
   function buildNewest(){
     var last=DL.data.map(function(p){return p.announced;}).sort().pop().slice(0,7);
@@ -104,16 +147,16 @@
   /* ---------- الفلترة ---------- */
   function render(){
     var f=filtering();
-    ['secNew','years','fams','allsec'].forEach(function(id){var n=$(id);if(n) n.style.display=f?'none':'';});
+    ['mast','front','secNew','years','fams','allsec'].forEach(function(id){var n=$(id);if(n) n.style.display=f?'none':'';});
     $('results').style.display=f?'':'none';
     var rows=sortRows(DL.data.filter(match));
     if(f){
       $('rcnt').textContent=rows.length+' من '+DL.data.length+' موبايل';
-      $('rlist').innerHTML=rows.map(DL.card).join('');
+      $('rlist').innerHTML=rows.map(function(p){return DL.card(p);}).join('');
       $('rnone').style.display=rows.length?'none':'';
     } else {
-      $('list').innerHTML=rows.map(DL.card).join('');
-      $('cnt').textContent=rows.length+' موبايل';
+      $('list').innerHTML=rows.map(function(p){return DL.card(p);}).join('');
+      $('cnt').textContent=rows.length+' موبايل · مرتبة بالأحدث';
     }
     var rs=$('rsort'); if(rs) rs.value=st.sort;
     var s=$('sort'); if(s) s.value=st.sort;
@@ -183,7 +226,7 @@
   DL.load().then(function(){
     $('topMeta').textContent=DL.data.length+' موبايل · أسعار '+DL.fd(DL.meta.read_date);
     var rd=$('readDate'); if(rd) rd.textContent=DL.fd(DL.meta.read_date);
-    buildStats(); buildNewest(); buildYears(); buildFamilies(); buildSide(); render();
+    buildMast(); buildFront(); buildNewest(); buildYears(); buildFamilies(); buildSide(); render();
 
     var fb=$('fbtn');
     if(fb) fb.onclick=function(){document.querySelector('.side').classList.toggle('open');};

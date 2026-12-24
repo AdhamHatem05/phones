@@ -25,26 +25,13 @@
     <div class="sblock"><button class="reset" id="reset">صفّر الفلاتر</button></div>
   </aside>
   <main>
-    <div class="statbar" id="statbar"></div>
 
-    <section class="sec-new" id="secNew">
-      <div class="sechead"><h2>أحدث الإضافات</h2><span class="sub" id="newSub"></span></div>
-      <div class="newstrip" id="newGrid"></div>
-    </section>
-
-    <section id="years"></section>
-
-    <section id="fams"></section>
-
-    <section id="allsec">
-      <details class="alld">
-        <summary><span class="st">كل الموبايلات</span><b id="cnt"></b><span class="hint">القايمة الكاملة في صفحة واحدة</span></summary>
-        <div class="allbar">
-          <span>ترتيب:</span>
-          <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
-        </div>
-        <div class="grid" id="list"></div>
-      </details>
+    <section class="mast" id="mast">
+      <h1><b id="mastN">174</b> موبايل، من <b id="mastB">11</b> ماركة، بسعر كل نسخة ومواصفاتها</h1>
+      <p id="mastSub"></p>
+      <nav class="jump" aria-label="تنقل سريع">
+        <a href="#front">الواجهة</a><a href="#secNew">الأحدث</a><a href="#allsec">كل الموبايلات</a><a href="#years">بالسنين</a><a href="#fams">بالعائلات</a>
+      </nav>
     </section>
 
     <section id="results" style="display:none">
@@ -54,6 +41,27 @@
       <div class="grid" id="rlist"></div>
       <div class="none" id="rnone" style="display:none">مفيش موبايل بالمواصفات دي. <a href="#" id="rclear">صفّر الفلاتر</a></div>
     </section>
+
+    <section id="front">
+      <div class="sechead"><h2>الواجهة</h2><span class="sub" id="frontSub"></span></div>
+      <div class="front" id="frontGrid"></div>
+    </section>
+
+    <section class="sec-new" id="secNew">
+      <div class="sechead"><h2>أحدث الإضافات</h2><span class="sub" id="newSub"></span></div>
+      <div class="newstrip" id="newGrid"></div>
+    </section>
+
+    <section id="allsec">
+      <div class="sechead"><h2>كل الموبايلات</h2><span class="sub" id="cnt"></span>
+        <select id="sort"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="exp">الأغلى</option><option value="az">أ – ي</option><option value="score">الأعلى تقييماً</option></select>
+      </div>
+      <div class="grid" id="list"></div>
+    </section>
+
+    <section id="years"></section>
+
+    <section id="fams"></section>
 
     <footer>
       المواصفات والأسعار من صفحات الموبايلات على <a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، منقولة زي ما هي بنفس العملة والرقم، وكل نسخة تخزين/رام بسعرها. التقييمات تقييم تحريري من نفس المواصفات دي، مش تقييمات مستخدمين. الصور من صفحات الشركات الرسمية. عائلات الموديلات متجمّعة من أسماء الموديلات نفسها، والموديل المفرد مش بيتحسب عيلة. آخر قراءة: <span id="readDate"></span>.

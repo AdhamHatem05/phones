@@ -250,7 +250,8 @@
       + '<div class="alist">' + rows.map(function (p) {
           return '<a class="arow" href="#/p/' + encodeURIComponent(p.slug) + '">'
             + '<span class="an">' + esc(p.name) + '<i>' + esc(p.brand) + ' · ' + esc(p.announced || '') + '</i></span>'
-            + '<span class="ap num">' + (p.price_egp_min == null ? 'مفيش سعر' : p.price_egp_min + ' جنية') + '</span>'
+            + (p.coming ? '<span class="acom">قادم</span>' : '')
+            + '<span class="ap num">' + (p.coming ? 'غير معروف' : (p.price_egp_min == null ? 'مفيش سعر' : p.price_egp_min + ' جنية')) + '</span>'
             + '</a>';
         }).join('') + '</div>'
       + '<div class="afoot"><button class="btn ghost" id="logout">امسح التوكن من المتصفح</button></div>';
@@ -262,7 +263,7 @@
         .sort(function (a, b) { return (b.announced || '').localeCompare(a.announced || ''); });
       c.textContent = rs.length + ' نتيجة';
       list.innerHTML = rs.map(function (p) {
-        return '<a class="arow" href="#/p/' + encodeURIComponent(p.slug) + '"><span class="an">' + esc(p.name) + '<i>' + esc(p.brand) + ' · ' + esc(p.announced || '') + '</i></span><span class="ap num">' + (p.price_egp_min == null ? 'مفيش سعر' : p.price_egp_min + ' جنية') + '</span></a>';
+        return '<a class="arow" href="#/p/' + encodeURIComponent(p.slug) + '"><span class="an">' + esc(p.name) + '<i>' + esc(p.brand) + ' · ' + esc(p.coming ? 'قادم — غير معلن رسميًا' : (p.announced || '')) + '</i></span>' + (p.coming ? '<span class="acom">قادم</span>' : '') + '<span class="ap num">' + (p.coming ? 'غير معروف' : (p.price_egp_min == null ? 'مفيش سعر' : p.price_egp_min + ' جنية')) + '</span></a>';
       }).join('');
     });
     function doLogout() {
@@ -300,6 +301,8 @@
       battery_mah: null, charge_w: null, weight: '', fiveg: false, gens: [],
       price_egp: [], price_egp_min: null, price_other: [], price_updated: '',
       read_date: today(), sections: [], empty_fields: [], summary: '', edited_at: today(),
+      coming: false, badge: '', price_note: '', price_unknown: false,
+      rumor_updated: '', rumor_line: '', sources: [], on_sale: '', price_usd: null,
       variants: [{ ram: null, storage: null, price: null, currency: 'جنية' }]
     };
     S.orig = JSON.parse(JSON.stringify(S.draft));
@@ -341,6 +344,17 @@
       + CUR.map(function (c) { return '<option' + ((v.currency || '') === c ? ' selected' : '') + '>' + c + '</option>'; }).join('')
       + '<option value=""' + (!v.currency ? ' selected' : '') + '>—</option></select></label>'
       + '</div></div>';
+  }
+
+  /* مصادر التسريبات: اسم + لينك + تاريخ، بتظهر على صفحة الموبايل */
+  function srcRows(list) {
+    if (!list.length) return '<p class="hint">مفيش مصادر لسه. ضيف مصدر واحد على الأقل — مفيش تسريب من غير مصدر.</p>';
+    return list.map(function (x, i) {
+      return '<div class="srow"><input class="sl" dir="ltr" data-src="' + i + '.name" value="' + esc(x.name || '') + '" placeholder="اسم المصدر" aria-label="اسم المصدر">'
+        + '<input class="sv" dir="ltr" data-src="' + i + '.url" value="' + esc(x.url || '') + '" placeholder="https://…" aria-label="لينك المصدر">'
+        + '<input class="sd" dir="auto" data-src="' + i + '.date" value="' + esc(x.date || '') + '" placeholder="التاريخ" aria-label="تاريخ المصدر">'
+        + '<button type="button" class="del" data-delsrc="' + i + '">✕</button></div>';
+    }).join('');
   }
 
   function sectionsBlock(sections) {
@@ -385,7 +399,16 @@
         + fld('تاريخ الإعلان', 'announced', d.announced, 'date')
         + '<label class="fl"><span>التوفر</span><input data-path="status" list="stlist" value="' + esc(d.status || '') + '"><i class="hh">ده اللي بيظهر في الهيدر وفي جدول المواصفات</i><datalist id="stlist">'
           + STATUS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</datalist></label>'
+        + '<label class="fl"><span>السكشن</span><select id="secl">'
+          + '<option value="normal"' + (!d.coming ? ' selected' : '') + '>عادي — موبايل نزل</option>'
+          + '<option value="coming"' + (d.coming ? ' selected' : '') + '>قادم — غير معلن رسميًا</option>'
+          + '</select><i class="hh">«قادم» بيشيله من قوايم الأسعار والترتيب وبيحطه في سكشن لوحده</i></label>'
       + '</div>'
+      + (d.coming ? '<div class="fgrid">'
+          + fld('البادج اللي بيظهر', 'badge', d.badge || 'غير معلن رسميًا', 'text', 'بيظهر على الكارت وصفحة الموبايل')
+          + fld('آخر تحديث للتسريبات', 'rumor_updated', d.rumor_updated || today(), 'date')
+          + fld('سطر التسريبات المختصر', 'rumor_line', d.rumor_line || '', 'text', 'ده اللي بيظهر تحت الاسم في الكارت', 'full')
+        + '</div>' : '')
       + (S.isNew ? fld('الرابط في الموقع (إنجليزي وحروف صغيرة)', 'slug', d.slug, 'text', 'مثال: xiaomi-redmi-note-15', 'full ltr') : '')
       + fld('رابط صفحة المصدر', 'url', d.url, 'text', '', 'full ltr')
       + '<label class="fl full"><span>الوصف في سطر</span><textarea data-path="summary" rows="2">' + esc(d.summary || '') + '</textarea></label>'
@@ -395,7 +418,12 @@
       + '<section class="acard"><h2>الأسعار</h2><p class="hint">سيب السعر فاضي لو المصدر مش ناشر سعر. أقل سعر بالجنية هو اللي بيظهر في الكارت والفلترة.</p>'
       + '<div id="vars">' + (d.variants || []).map(function (v, i) { return variantRow(v, i, (d.variants || []).length); }).join('') + '</div>'
       + '<button type="button" class="addrow" id="addv">+ نسخة تخزين / رام</button>'
+      + '<label class="chk"><input type="checkbox" id="punk"' + (d.price_unknown ? ' checked' : '') + '> السعر «غير معروف» — بيتكتب النص ده بدل أي رقم</label>'
       + '</section>'
+      + (d.coming ? '<section class="acard"><h2>مصادر التسريبات</h2>'
+          + '<p class="hint">كل مصدر باسمه ولينكه وتاريخه. اللينك ده اللي بيتفتح من صفحة الموبايل، ومفيش صفحة «قادم» من غير مصدر مكتوب.</p>'
+          + '<div id="srcs">' + srcRows(d.sources || []) + '</div>'
+          + '<button type="button" class="addrow" id="addsrc">+ مصدر</button></section>' : '')
 
       + '<section class="acard"><h2>المواصفات المختصرة</h2><div class="fgrid">'
       + SPECS.map(function (f) { return fld(f[1], f[0], d[f[0]], f[2], f[3]); }).join('')
@@ -482,6 +510,46 @@
       }
     });
 
+    var secl = $('secl');
+    if (secl) secl.onchange = function () {
+      var c = secl.value === 'coming';
+      S.draft.coming = c;
+      if (c) {
+        S.draft.badge = S.draft.badge || 'غير معلن رسميًا';
+        S.draft.price_note = 'السعر غير معروف';
+        S.draft.price_unknown = true;
+        S.draft.rumor_updated = S.draft.rumor_updated || today();
+        if (!S.draft.status || String(S.draft.status).indexOf('قادم') < 0) S.draft.status = 'قادم — غير معلن رسميًا';
+      }
+      renderEdit();
+    };
+    var punk = $('punk');
+    if (punk) punk.onchange = function () {
+      S.draft.price_unknown = punk.checked;
+      if (punk.checked) S.draft.price_note = 'السعر غير معروف';
+    };
+    if ($('addsrc')) $('addsrc').onclick = function () {
+      S.draft.sources = S.draft.sources || [];
+      S.draft.sources.push({ name: '', url: '', date: '', title: '' });
+      repaintSrcs();
+    };
+    if ($('srcs')) {
+      $('srcs').addEventListener('input', function (e) {
+        var k = e.target.getAttribute && e.target.getAttribute('data-src');
+        if (!k) return;
+        var q = k.split('.'), i = Number(q[0]);
+        S.draft.sources = S.draft.sources || [];
+        if (!S.draft.sources[i]) return;
+        S.draft.sources[i][q[1]] = e.target.value;
+      });
+      $('srcs').addEventListener('click', function (e) {
+        var i = e.target.getAttribute && e.target.getAttribute('data-delsrc');
+        if (i == null) return;
+        S.draft.sources.splice(Number(i), 1);
+        repaintSrcs();
+      });
+    }
+
     $('file').onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
@@ -508,6 +576,10 @@
   }
   function repaintSecs() {
     $('secs').innerHTML = sectionsBlock(S.draft.sections || []);
+  }
+  function repaintSrcs() {
+    var h = $('srcs');
+    if (h) h.innerHTML = srcRows(S.draft.sources || []);
   }
 
 
@@ -571,7 +643,12 @@
     var d = S.draft;
     if (!String(d.name || '').trim()) return 'اسم الموبايل مطلوب.';
     if (!String(d.brand || '').trim()) return 'الماركة مطلوبة.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.announced || ''))) return 'تاريخ الإعلان لازم يكون بصيغة سنة-شهر-يوم.';
+    if (!d.coming && !/^\d{4}-\d{2}-\d{2}$/.test(String(d.announced || ''))) return 'تاريخ الإعلان لازم يكون بصيغة سنة-شهر-يوم.';
+    if (d.coming) {
+      if (!String(d.badge || '').trim()) return 'الموبايل في «قادم» لازم يكون ليه بادج (مثال: غير معلن رسميًا).';
+      if (!(d.sources || []).some(function (x) { return String(x.url || '').trim(); })) return 'ضيف مصدر واحد على الأقل للتسريب، بلينكه.';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.rumor_updated || ''))) return 'تاريخ آخر تحديث للتسريبات لازم يكون سنة-شهر-يوم.';
+    }
     if (S.isNew) {
       d.slug = D.slugify(d.slug || d.name);
       if (!d.slug) return 'الرابط (slug) مطلوب — حروف إنجليزية صغيرة وأرقام وشرطات.';
@@ -611,6 +688,10 @@
     if ((o.summary || '') !== (n.summary || '')) out.push('الوصف في سطر اتعدل');
     if (JSON.stringify(o.sections || []) !== JSON.stringify(n.sections || [])) out.push('جدول المواصفات الكاملة اتعدل');
     if ((o.url || '') !== (n.url || '')) out.push('رابط المصدر اتعدل');
+    if (!!o.coming !== !!n.coming) out.push('السكشن: ' + (o.coming ? 'قادم' : 'عادي') + ' ← ' + (n.coming ? 'قادم' : 'عادي'));
+    if (!!o.price_unknown !== !!n.price_unknown) out.push('السعر غير معروف: ' + (n.price_unknown ? 'أيوه' : 'لأ'));
+    if ((o.badge || '') !== (n.badge || '')) out.push('البادج: ' + (o.badge || '—') + ' ← ' + (n.badge || '—'));
+    if (JSON.stringify(o.sources || []) !== JSON.stringify(n.sources || [])) out.push('مصادر التسريبات اتعدلت');
     return out;
   }
 
@@ -640,6 +721,15 @@
       syncStatus(d);
       d.edited_at = today();
       if (S.isNew) d.read_date = today();
+      if (d.coming) {
+        /* موبايل «قادم»: بادج + سعر غير معروف + تاريخ تحديث التسريبات، ومفيش سعر مصري */
+        d.badge = String(d.badge || 'غير معلن رسميًا').trim();
+        d.price_note = 'السعر غير معروف';
+        d.price_unknown = true;
+        d.rumor_updated = d.rumor_updated || today();
+        d.price_egp_min = null;
+        d.announced = d.announced || '';
+      }
 
       var files = [];
       files.push({ path: 'data/phones/' + d.slug + '.json', content: D.dumpJson(d, S.rawPhone || null, false) });

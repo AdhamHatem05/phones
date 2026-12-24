@@ -119,7 +119,12 @@
     var vs = p.variants || [], prices = egpPrices(p), min = prices.length ? prices[0] : null;
     return {
       slug: p.slug, name: p.name, brand: p.brand,
-      announced: p.announced, status: p.status,
+      announced: p.announced || '', on_sale: p.on_sale || '', status: p.status,
+      /* سكشن «قادم»: البادج والسعر غير المعروف ومصادر التسريبات */
+      coming: !!p.coming, badge: p.badge || null, price_note: p.price_note || null,
+      price_unknown: !!p.price_unknown, rumor_updated: p.rumor_updated || null,
+      rumor_line: p.rumor_line || null, img: p.img || null, sources: p.sources || [],
+      price_usd: p.price_usd || null,
       screen_type: p.screen_type, screen_inch: p.screen_inch,
       chipset_short: p.chipset_short, ram_gb: p.ram_gb,
       storage_gb: p.storage_gb, main_cam_mp: p.main_cam_mp,

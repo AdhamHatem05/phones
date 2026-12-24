@@ -166,6 +166,10 @@
       if (S.loading) return;
       return loadPhone(slug);
     }
+    if (h === 'poll') {
+      S.draft = null; S.isNew = false; S.err = '';
+      return window.ADM_POLL ? window.ADM_POLL.render(app, S, render) : renderList();
+    }
     if (h === 'new') {
       if (S.draft && S.isNew) return renderEdit();
       if (S.loading) return;
@@ -245,7 +249,7 @@
       + ok
       + '<div class="admbar">' +
           '<input id="aq" type="search" placeholder="ابحث باسم الموبايل أو الماركة…" value="' + esc(S.q) + '" aria-label="بحث">' +
-          '<a class="btn" href="#/new">+ جهاز جديد</a>' +
+          '<a class="btn ghost" href="#/poll">الاستفتاء</a><a class="btn" href="#/new">+ جهاز جديد</a>' +
         '</div>'
       + '<div class="acount">' + rows.length + ' نتيجة</div>'
       + '<div class="alist">' + rows.map(function (p) {
@@ -821,6 +825,9 @@
   }
 
   /* ---------------- بدء التشغيل ---------------- */
+  /* لوحة الاستفتاء (poll.js) بتستخدم نفس التوكن ونفس دالة الكوميت */
+  S.OWNER = OWNER; S.REPO = REPO; S.BRANCH = BRANCH; S.api = api; S.commit = commit;
+
   function boot() {
     S.token = getToken();
     loadSite().catch(function () {}).then(function () {

@@ -116,3 +116,7 @@
 .srow .sd{flex:0 0 96px}
 .fl select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:12px;padding:6px 8px;border-radius:2px}
 .fl select:focus{outline:0;border-color:var(--lineh)}
+
+/* الاستفتاء: عدد الأصوات جنب اسم الخيار في الصف */
+.vrowh b{display:flex;align-items:baseline;gap:2px;flex-wrap:wrap}
+.vrowh b i{font-style:normal;color:var(--red2);font-size:10px;font-weight:400;margin-inline-start:8px}

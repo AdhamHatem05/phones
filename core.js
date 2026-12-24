@@ -49,7 +49,7 @@
   };
   DL.load=function(){
     if(DL._p) return DL._p;
-    DL._p=fetch('data/index.json').then(function(r){return r.json();}).then(function(d){
+    DL._p=fetch('data/index.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
       DL.data=d;
       return Promise.all([
         fetch('data/photos.json').then(function(r){return r.json();}).catch(function(){return {};}),

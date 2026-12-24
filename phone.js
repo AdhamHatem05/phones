@@ -31,7 +31,7 @@
 
   if(!slug){ box.innerHTML='<div class="empty">مفيش موبايل محدد. <a href="index.html">ارجع للقايمة</a>.</div>'; return; }
 
-  fetch('data/phones/'+encodeURIComponent(slug)+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(paint).catch(function(){
+  fetch('data/phones/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(paint).catch(function(){
     box.innerHTML='<div class="empty">الموبايل ده مش موجود. <a href="index.html">ارجع للقايمة</a>.</div>';
   });
 

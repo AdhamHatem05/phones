@@ -364,6 +364,7 @@
       var msg = (cur && cur.id === d.id ? 'لوحة الإدارة: تعديل استفتاء — ' : 'لوحة الإدارة: استفتاء — ') + d.question;
       var sha = await AS.commit([{ path: PATH, content: content }], msg);
       S.raw = content; S.file = out; S.ok = sha; S.busy = false;
+      S.counts = null; S.total = 0;   /* الأصوات بتتقرا من مساحة الاستفتاء الجديد، فبنصفّرها لحد ما يتفتح تاني */
       rerenderNow();
     } catch (e) {
       S.busy = false; S.err = e.message; rerenderNow();
@@ -386,6 +387,7 @@
       var content = JSON.stringify(out, null, 2) + '\n';
       var sha = await AS.commit([{ path: PATH, content: content }], 'لوحة الإدارة: مسح الاستفتاء');
       S.raw = content; S.file = out; S.draft = blank(); S.ok = sha; S.busy = false;
+      S.counts = null; S.total = 0;
       rerenderNow();
     } catch (e) {
       S.busy = false; S.err = e.message; rerenderNow();

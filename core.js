@@ -157,10 +157,10 @@
       DL.coming=d.filter(function(p){return p.coming;});
       DL.data=d.filter(function(p){return !p.coming;});
       return Promise.all([
-        fetch('data/photos.json').then(function(r){return r.json();}).catch(function(){return {};}),
-        fetch('data/reviews.json').then(function(r){return r.json();}).catch(function(){return {};}),
-        fetch('data/families.json').then(function(r){return r.json();}).catch(function(){return {};}),
-        fetch('data/meta.json').then(function(r){return r.json();}).catch(function(){return {};})
+        fetch('data/photos.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
+        fetch('data/reviews.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
+        fetch('data/families.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
+        fetch('data/meta.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};})
       ]);
     }).then(function(a){
       DL.photos=a[0]||{};

@@ -120,3 +120,12 @@
 /* الاستفتاء: عدد الأصوات جنب اسم الخيار في الصف */
 .vrowh b{display:flex;align-items:baseline;gap:2px;flex-wrap:wrap}
 .vrowh b i{font-style:normal;color:var(--red2);font-size:10px;font-weight:400;margin-inline-start:8px}
+
+/* الاستفتاء: تفصيل أسباب الاختيار */
+.awhy{display:flex;flex-direction:column;gap:5px}
+.awrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.awrow>span:first-child{flex:0 0 64px;color:var(--soft)}
+.awt{flex:1;height:4px;background:var(--chip);border-radius:2px;overflow:hidden}
+.awt>i{display:block;height:100%;background:var(--red);border-radius:2px}
+.awrow b{font-size:10.5px;color:var(--soft);font-variant-numeric:tabular-nums;min-width:30px;text-align:end}
+.awrow .awn{font-style:normal;color:var(--dim);font-size:10px;min-width:22px;text-align:end}

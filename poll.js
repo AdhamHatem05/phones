@@ -9,6 +9,16 @@
   var API = 'https://abacus.jasoncameron.dev';
   var NSP = 'mbk-';                  /* بادئة مساحة الأسماء على العدّاد */
   var LSV = 'phones-poll-vote-';     /* متصوّت ولا لأ، لكل استفتاء */
+  var LSR = 'phones-poll-reason-';   /* سبب الاختيار: مفتاح السبب أو 'skip' */
+  var WHY_MIN = 5;                   /* أقل عدد أجوبة قبل ما نعرض «أكتر سبب» */
+  var DEFAULT_REASONS = [
+    { key: 'price', label: 'السعر' },
+    { key: 'camera', label: 'الكاميرا' },
+    { key: 'battery', label: 'البطارية' },
+    { key: 'design', label: 'الشكل' },
+    { key: 'brand', label: 'الماركة' },
+    { key: 'perf', label: 'الأداء' }
+  ];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
   function esc(s) {
@@ -39,17 +49,40 @@
     return API + '/' + kind + '/' + encodeURIComponent(ns(p)) + '/' + encodeURIComponent(key);
   }
 
+  /* 404 = مفتاح لسه محدش استخدمه (صفر). أي فشل تاني (429/5xx/شبكة) مايتحسبش صفر:
+     بيرجع miss عشان الصفحة تقول «مش قادرين نقرا» بدل ما تعرض أرقام غلط. */
+  function okJson(r) {
+    if (r.status === 404) return { value: 0 };
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
+
   /* قراءة أصوات كل الخيارات: مفتاح لسه محدش صوّت له بيرجع 404 ومعناها صفر */
   function readCounts(p) {
     var opts = p.options || [];
     return Promise.all(opts.map(function (o) {
       return fetch(cUrl('get', p, o.key), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+        .then(okJson)
         .then(function (j) { return [o.key, Math.max(0, (j && j.value) || 0)]; })
         .catch(function () { return [o.key, null]; });
     })).then(function (rows) {
       var m = {}, miss = 0;
       rows.forEach(function (r) { if (r[1] == null) miss++; else m[r[0]] = r[1]; });
+      return { m: m, miss: miss };
+    });
+  }
+
+  /* كل سبب ليه عدّاد خاص جوه نفس مساحة الاستفتاء: reason-<key>.
+     عشان كده الأرقام بتفضل موجودة لو الاستفتاء اتعدّل، والاستفتاء الجديد بيبدأ من صفر. */
+  function readReasons(p, list) {
+    return Promise.all(list.map(function (r) {
+      return fetch(cUrl('get', p, 'reason-' + r.key), { cache: 'no-store' })
+        .then(okJson)
+        .then(function (j) { return [r.key, Math.max(0, (j && j.value) || 0)]; })
+        .catch(function () { return [r.key, null]; });
+    })).then(function (rows) {
+      var m = {}, miss = 0;
+      rows.forEach(function (row) { if (row[1] == null) miss++; else m[row[0]] = row[1]; });
       return { m: m, miss: miss };
     });
   }
@@ -69,7 +102,7 @@
   function paint(host, poll, opt) {
     opt = opt || {};
     var st = host._pst;
-    if (!st || st.id !== poll.id) { st = host._pst = { id: poll.id, counts: null, miss: 0, busy: false, err: '', pending: '' }; }
+    if (!st || st.id !== poll.id) { st = host._pst = { id: poll.id, counts: null, miss: 0, busy: false, err: '', pending: '', rbusy: false, rcounts: null }; }
 
     var mine = get(LSV + poll.id);
     var shut = isClosed(poll) || !!opt.forcedResults;
@@ -125,6 +158,29 @@
       note = '<p class="pnote">دوس على الموبايل اللي تختاره. <b>صوت واحد من كل متصفح.</b></p>';
     }
 
+    /* سؤال «ليه اخترت؟»: بيظهر مرة واحدة بعد التصويت، دوسة واحدة، وله تخطّي */
+    var reasons = (opt.reasons && opt.reasons.length) ? opt.reasons : DEFAULT_REASONS;
+    var myReason = get(LSR + poll.id);
+    var chosen = (poll.options || []).filter(function (o) { return o.key === mine; })[0];
+    var ask = !shut && !!mine && !myReason && reasons.length > 0;
+    var reasonLabel = '';
+    if (myReason && myReason !== 'skip') {
+      var rr = reasons.filter(function (r) { return r.key === myReason; })[0];
+      reasonLabel = rr ? rr.label : '';
+    }
+    if (ask) {
+      note = '<div class="pask">'
+        + '<div class="pask-h">ليه اخترت <b>' + esc(chosen ? chosen.name : 'الموبايل ده') + '</b>؟'
+        + '<span>سبب واحد، دوسة واحدة</span></div>'
+        + '<div class="pchips">' + reasons.map(function (r) {
+          return '<button type="button" class="pchip" data-r="' + esc(r.key) + '">' + esc(r.label) + '</button>';
+        }).join('')
+        + '<button type="button" class="pchip skip" data-rskip="1">تخطّى</button>'
+        + '</div></div>';
+    } else if (reasonLabel) {
+      note = '<p class="pnote">صوتك اتسجل، وسببك: <b>' + esc(reasonLabel) + '</b>. النتيجة بتتحدث مع كل صوت جديد.</p>';
+    }
+
     var q = esc(poll.question || '');
     var share = 'https://wa.me/?text=' + encodeURIComponent((poll.question || '') + ' — ' + shareUrl());
     var foot = '<div class="pfoot">'
@@ -139,6 +195,7 @@
       + (sub.length ? '<p class="pq-sub">' + esc(sub.join(' · ')) + '</p>' : '')
       + '<div class="polls' + (opt.wide ? ' wide' : '') + '">' + cards + '</div>'
       + note + foot
+      + (opt.wide ? '<div class="pwhy" id="pwhy" hidden></div>' : '')
       + '</div>';
 
     var subEl = document.getElementById('pollSub');
@@ -146,13 +203,37 @@
 
     host.onclick = function (ev) {
       var t = ev.target;
-      while (t && t !== host && !(t.getAttribute && (t.getAttribute('data-k') || t.getAttribute('data-retry')))) t = t.parentNode;
+      while (t && t !== host && !(t.getAttribute && (t.getAttribute('data-k') || t.getAttribute('data-retry')
+        || t.getAttribute('data-r') || t.getAttribute('data-rskip')))) t = t.parentNode;
       if (!t || t === host || !t.getAttribute) return;
       if (t.getAttribute('data-retry')) { ev.preventDefault(); retry(); return; }
+      if (t.getAttribute('data-rskip')) { ev.preventDefault(); set(LSR + poll.id, 'skip'); paint(host, poll, opt); return; }
+      var rk = t.getAttribute('data-r');
+      if (rk) { ev.preventDefault(); if (!st.rbusy) sendReason(rk); return; }
       var key = t.getAttribute('data-k');
       if (!key || st.busy || results) return;
       vote(key);
     };
+
+    /* سبب واحد لكل متصفح: أول سبب بيتسجل، والباقي بيتقفل */
+    function sendReason(rk) {
+      st.rbusy = true;
+      hit(poll, 'reason-' + rk).then(function (v) {
+        set(LSR + poll.id, rk);
+        st.rbusy = false;
+        st.rcounts = st.rcounts || {};
+        st.rcounts[rk] = v;
+        paint(host, poll, opt);
+        return readReasons(poll, reasons).then(function (r) {
+          if (Object.keys(r.m).length) { st.rcounts = r.m; paint(host, poll, opt); }
+        });
+      }).catch(function () {
+        st.rbusy = false;
+        paint(host, poll, opt);
+      });
+    }
+
+    if (opt.wide && !shut) paintWhy(host, poll, reasons, st);
 
     function retry() {
       st.err = '';
@@ -195,6 +276,41 @@
     }
   }
 
+  /* ------------------------------------------------- إجمالي أسباب الاختيار */
+  function paintWhy(host, poll, reasons, st) {
+    var box = host.querySelector('#pwhy');
+    if (!box) return;
+
+    function draw(rc) {
+      rc = rc || {};
+      var total = 0;
+      reasons.forEach(function (r) { total += rc[r.key] || 0; });
+      if (total < WHY_MIN) { box.hidden = true; return; }
+      var rows = reasons.map(function (r) { return { r: r, n: rc[r.key] || 0 }; })
+        .sort(function (a, b) { return b.n - a.n; });
+      var top = rows[0], topPct = Math.round(top.n * 100 / total);
+      box.innerHTML = '<div class="pwhy-h">أكتر سبب بيخلي الناس تختار</div>'
+        + '<div class="pwhy-top"><b>' + esc(top.r.label) + '</b>'
+        + '<i>' + topPct + '% · ' + num(top.n) + ' من ' + num(total) + '</i></div>'
+        + '<div class="pwhy-list">' + rows.map(function (x) {
+          var pct = Math.round(x.n * 100 / total);
+          return '<div class="pwr"><span>' + esc(x.r.label) + '</span>'
+            + '<span class="pwt"><i style="width:' + pct + '%"></i></span>'
+            + '<b>' + pct + '%</b></div>';
+        }).join('') + '</div>';
+      box.hidden = false;
+    }
+
+    if (st.rcounts) return draw(st.rcounts);
+    readReasons(poll, reasons).then(function (r) {
+      if (Object.keys(r.m).length) st.rcounts = r.m;
+      var b = host.querySelector('#pwhy');
+      if (!b) return;
+      box = b;
+      draw(st.rcounts || {});
+    });
+  }
+
   /* ------------------------------------------------------------- الأرشيف */
   function pastCard(p) {
     var res = p.results || {}, total = 0;
@@ -232,12 +348,13 @@
         var cur = d.current || null;
         var past = (d.past || []).slice().sort(function (a, b) { return String(b.created || '').localeCompare(String(a.created || '')); });
 
+        var reasons = (d.reasons && d.reasons.length) ? d.reasons : DEFAULT_REASONS;
         if (home) {
-          if (cur && (cur.options || []).length) { sec.hidden = false; paint(home, cur, {}); }
+          if (cur && (cur.options || []).length) { sec.hidden = false; paint(home, cur, { reasons: reasons }); }
           else if (sec) sec.hidden = true;
         }
         if (page) {
-          if (cur && (cur.options || []).length) paint(page, cur, { wide: true });
+          if (cur && (cur.options || []).length) paint(page, cur, { wide: true, reasons: reasons });
           else page.innerHTML = EMPTY;
           var box = document.getElementById('pollPast');
           var secPast = document.getElementById('pollPastSec');
@@ -258,5 +375,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.POLL = { paint: paint, readCounts: readCounts, isClosed: isClosed };
+  window.POLL = { paint: paint, readCounts: readCounts, readReasons: readReasons, isClosed: isClosed, reasons: DEFAULT_REASONS };
 })();

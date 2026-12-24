@@ -10,12 +10,22 @@
   var NSP = 'mbk-';
   var PATH = 'data/poll.json';
   var MAXP = 12;              /* أقصى عدد استفتاءات في الأرشيف */
+  /* نفس القائمة الافتراضية اللي في poll.js — بتتقرا من data/poll.json، ودي احتياطي لو الملف ملهاش */
+  var DEFAULT_REASONS = [
+    { key: 'price', label: 'السعر' },
+    { key: 'camera', label: 'الكاميرا' },
+    { key: 'battery', label: 'البطارية' },
+    { key: 'design', label: 'الشكل' },
+    { key: 'brand', label: 'الماركة' },
+    { key: 'perf', label: 'الأداء' }
+  ];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
   var AS = null;              /* حالة لوحة الإدارة (S) من admin.js */
   var S = {
     ready: false, loading: false, busy: false, err: '', ok: '',
-    raw: '', file: null, draft: null, idx: [], photos: {}, q: '', qshown: false, counts: null, total: 0
+    raw: '', file: null, draft: null, idx: [], photos: {}, q: '', qshown: false, counts: null, total: 0,
+    reasons: null, rcounts: null, rtotal: 0
   };
 
   function esc(s) {
@@ -79,11 +89,14 @@
       S.draft = f.file.current ? JSON.parse(JSON.stringify(f.file.current)) : blank();
       S.draft.options = S.draft.options || [];
       S.ready = true; S.loading = false;
+      S.reasons = (f.file.reasons && f.file.reasons.length) ? f.file.reasons : DEFAULT_REASONS;
       /* أصوات الاستفتاء الشغال — عشان يشوف الأرقام وهو بيقرر يغيّره ولا لأ */
       if (f.file.current && (f.file.current.options || []).length) {
         try {
           var snap0 = await snapshot(f.file.current);
           S.counts = snap0.results; S.total = snap0.total;
+          var rc0 = await readReasonCounts(f.file.current, S.reasons);
+          S.rcounts = rc0.m; S.rtotal = rc0.total;
         } catch (e) { /* العدّاد مش راضي يرد: نكمل من غير أرقام */ }
       }
     } catch (e) {
@@ -120,7 +133,7 @@
     var res = {}, total = 0;
     await Promise.all((p.options || []).map(function (o) {
       return fetch(cUrl('get', p, o.key), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+        .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (j) { res[o.key] = Math.max(0, (j && j.value) || 0); })
         .catch(function () { res[o.key] = 0; });
     }));
@@ -141,6 +154,19 @@
       + '<label class="fl"><span>سطر تحت الاسم</span>'
       + '<input data-line="' + esc(o.key) + '" value="' + esc(o.line || '') + '"></label>'
       + '</div></div></div></div>';
+  }
+
+  /* عدّاد لكل سبب جوه نفس مساحة الاستفتاء (reason-<key>) */
+  async function readReasonCounts(poll, reasons) {
+    var m = {}, total = 0;
+    await Promise.all(reasons.map(function (r) {
+      return fetch(cUrl('get', poll, 'reason-' + r.key), { cache: 'no-store' })
+        .then(function (x) { if (x.status === 404) return { value: 0 }; if (!x.ok) throw new Error('http ' + x.status); return x.json(); })
+        .then(function (j) { m[r.key] = Math.max(0, (j && j.value) || 0); })
+        .catch(function () { m[r.key] = 0; });
+    }));
+    Object.keys(m).forEach(function (k) { total += m[k]; });
+    return { m: m, total: total };
   }
 
   /* ---------------- الشاشة ---------------- */
@@ -212,6 +238,11 @@
         + '<p class="hint">٢ لـ ٦ خيارات. السعر اللي بتكتبه هنا هو اللي بيظهر في الاستفتاء — مش لازم يساوي سعر الكتالوج، لأن السؤال غالبًا عن فئة سعرية.</p>'
       + '</section>'
 
+      + '<section class="acard"><h2>ليه بيختاروا</h2>'
+        + whyCard()
+        + '<p class="hint">الزوار بيسألوا السؤال ده بعد التصويت: سبب واحد، دوسة واحدة، ويمكن يتخطوا. الأسباب شرائح ثابتة من غير كتابة حرة، وكل سبب ليه عدّاد لوحده في نفس مساحة الاستفتاء.</p>'
+      + '</section>'
+
       + '<section class="acard"><h2>النشر</h2>'
         + '<p class="hint">' + (editing
           ? 'انت بتعدّل الاستفتاء الشغال — النشر بيحفظ التعديل وبيحتفظ بأصواته.'
@@ -226,6 +257,21 @@
       + '</section>';
 
     bind();
+  }
+
+  function whyCard() {
+    var reasons = S.reasons || [];
+    if (!reasons.length) return '<p class="hint">مفيش أسباب متعرّفة في <code>data/poll.json</code>.</p>';
+    if (!S.rtotal) return '<p class="hint">لسه محدش جاوب على سؤال «ليه اخترت؟». أول ما الزوار يجاوبوا، الأرقام هتظهر هنا.</p>';
+    var rows = reasons.map(function (r) { return { r: r, n: (S.rcounts || {})[r.key] || 0 }; })
+      .sort(function (a, b) { return b.n - a.n; });
+    return '<div class="awhy">' + rows.map(function (x) {
+      var pct = Math.round(x.n * 100 / S.rtotal);
+      return '<div class="awrow"><span>' + esc(x.r.label) + '</span>'
+        + '<span class="awt"><i style="width:' + pct + '%"></i></span>'
+        + '<b>' + pct + '%</b><i class="awn">' + num(x.n) + '</i></div>';
+    }).join('') + '</div>'
+      + '<p class="hint">' + num(S.rtotal) + ' جواب على السؤال ده.</p>';
   }
 
   function bind() {
@@ -359,12 +405,15 @@
         past = [Object.assign({}, cur, { closed: today(), results: snap.results, total: snap.total })].concat(past).slice(0, MAXP);
       }
       d.created = (cur && cur.id === d.id) ? (cur.created || d.created) : today();
-      var out = { current: d, past: past };
+      var out = {};
+      if (file.reasons && file.reasons.length) out.reasons = file.reasons;   /* قائمة الأسباب بتفضل زي ما هي */
+      out.current = d; out.past = past;
       var content = JSON.stringify(out, null, 2) + '\n';
       var msg = (cur && cur.id === d.id ? 'لوحة الإدارة: تعديل استفتاء — ' : 'لوحة الإدارة: استفتاء — ') + d.question;
       var sha = await AS.commit([{ path: PATH, content: content }], msg);
       S.raw = content; S.file = out; S.ok = sha; S.busy = false;
       S.counts = null; S.total = 0;   /* الأصوات بتتقرا من مساحة الاستفتاء الجديد، فبنصفّرها لحد ما يتفتح تاني */
+      S.rcounts = null; S.rtotal = 0;
       rerenderNow();
     } catch (e) {
       S.busy = false; S.err = e.message; rerenderNow();
@@ -383,11 +432,13 @@
         var snap = await snapshot(file.current);
         past = [Object.assign({}, file.current, { closed: today(), results: snap.results, total: snap.total })].concat(past).slice(0, MAXP);
       }
-      var out = { current: null, past: past };
+      var out = {};
+      if (file.reasons && file.reasons.length) out.reasons = file.reasons;
+      out.current = null; out.past = past;
       var content = JSON.stringify(out, null, 2) + '\n';
       var sha = await AS.commit([{ path: PATH, content: content }], 'لوحة الإدارة: مسح الاستفتاء');
       S.raw = content; S.file = out; S.draft = blank(); S.ok = sha; S.busy = false;
-      S.counts = null; S.total = 0;
+      S.counts = null; S.total = 0; S.rcounts = null; S.rtotal = 0;
       rerenderNow();
     } catch (e) {
       S.busy = false; S.err = e.message; rerenderNow();

@@ -31,7 +31,7 @@
 .popt .pres{display:flex;align-items:baseline;gap:5px;margin-top:1px}
 .popt .pres b{font-size:14px;color:var(--strong);font-variant-numeric:tabular-nums;line-height:1}
 .popt .pres i{font-style:normal;font-size:10px;color:var(--dim)}
-.popt .ptrack{position:relative;height:4px;background:var(--chip);border-radius:2px;overflow:hidden;margin-top:3px}
+.popt .ptrack{position:relative;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:3px}
 .popt .ptrack>i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--dim);border-radius:2px;transition:width .55s ease}
 .popt.mine{border-color:var(--red);background:var(--press2)}
 .popt.mine .ptrack>i{background:var(--red)}
@@ -87,4 +87,38 @@
 @media(max-width:420px){
   .popt .pimg{height:84px}
   .popt .pname{font-size:11px}
+}
+
+/* ---------- سؤال «ليه اخترت؟» بعد التصويت ---------- */
+.pask{margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}
+.pask-h{font-size:11.5px;color:var(--soft);margin-bottom:7px;line-height:1.7}
+.pask-h b{color:var(--strong)}
+.pask-h span{color:var(--dim);font-size:10px;margin-inline-start:6px;white-space:nowrap}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{
+  font:inherit;font-size:11px;color:var(--ink);background:var(--chip);
+  border:1px solid var(--line);border-radius:14px;padding:5px 12px;cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.pchip:hover{border-color:var(--red);background:var(--press);color:var(--strong)}
+.pchip:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.pchip.skip{color:var(--dim);background:transparent;border-style:dashed}
+.pchip.skip:hover{border-color:var(--lineh);background:transparent;color:var(--soft)}
+
+/* ---------- إجمالي أسباب الاختيار (صفحة الاستفتاء) ---------- */
+.pwhy{margin-top:11px;padding-top:10px;border-top:1px solid var(--line2)}
+.pwhy-h{font-size:10px;color:var(--dim);letter-spacing:.4px;margin-bottom:6px}
+.pwhy-top{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pwhy-top b{font-size:14px;color:var(--strong);line-height:1.3}
+.pwhy-top i{font-style:normal;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.pwhy-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:5px 16px}
+.pwr{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+.pwr>span:first-child{flex:0 0 54px;color:var(--soft)}
+.pwt{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.pwt>i{display:block;height:100%;background:var(--red);border-radius:2px;transition:width .5s}
+.pwr b{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:26px;text-align:end}
+
+@media(max-width:980px){
+  .pwhy-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+  .pwr>span:first-child{flex:0 0 48px}
 }

@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # تاريخ كامل: الدفع بيتبني على rebase، والـ clone الضحل بيفشل معاه
+          # تاريخ كامل: إعادة الأساس محتاجة تاريخ مش clone ضحل
           fetch-depth: 0
 
       - name: تشغيل سكربتات البناء
@@ -51,16 +51,17 @@ jobs:
 
           git commit -m "بناء تلقائي: الفهرس والعائلات والتقييمات وصفحات الأقسام"
 
-          # لو حد دفع في نفس اللحظة، بنجيب آخر main ونعيد المحاولة بدل ما الـ job يفشل
+          # الـ checkout بيبقى detached، فبنعمل rebase على آخر origin/main قبل كل محاولة دفع
           pushed=0
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6; do
+            git fetch --depth=50 origin main || true
+            git rebase origin/main || { git rebase --abort || true; }
             if git push origin HEAD:main; then pushed=1; break; fi
-            echo "المحاولة $i فشلت، بنجيب آخر نسخة من main ونعيد"
-            git pull --rebase --autostash origin main || git rebase --abort || true
-            sleep 4
+            echo "المحاولة $i فشلت، بنعيد بعد 5 ثواني"
+            sleep 5
           done
           if [ "$pushed" != "1" ]; then
-            echo "الدفع فشل بعد 5 محاولات"
+            echo "الدفع فشل بعد 6 محاولات"
             exit 1
           fi
           echo "changed=1" >> "$GITHUB_OUTPUT"

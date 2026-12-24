@@ -244,5 +244,55 @@
     var rc=$('rclear');
     if(rc) rc.onclick=function(e){e.preventDefault();$('reset').click();};
     sync(); render();
+    wirePeek();
   });
+
+  /* النظرة السريعة: لوحة كبيرة على أغلب الشاشة وقت المرور على كارت */
+  function wirePeek(){
+    if(!window.matchMedia||!window.matchMedia('(hover:hover)').matches) return;
+    var pk=document.createElement('div');
+    pk.className='pk';
+    pk.innerHTML='<div class="pk-in" role="dialog" aria-label="نظرة سريعة"></div>';
+    document.body.appendChild(pk);
+    var panel=pk.firstChild, open=null, tOpen=0, tClose=0;
+    function hide(){
+      clearTimeout(tOpen); clearTimeout(tClose);
+      if(!open) return;
+      open=null; pk.classList.remove('on');
+    }
+    function show(item){
+      var a=item.querySelector('.cover'); if(!a) return;
+      var q=(a.getAttribute('href')||'').split('?')[1]||'';
+      var slug=new URLSearchParams(q).get('p'); if(!slug) return;
+      var p=null;
+      for(var i=0;i<DL.data.length;i++){ if(DL.data[i].slug===slug){p=DL.data[i];break;} }
+      if(!p) return;
+      panel.innerHTML=DL.peek(p);
+      pk.classList.add('on'); open=item;
+    }
+    document.addEventListener('mouseover',function(e){
+      var el=e.target;
+      var item=el&&el.closest?el.closest('#list .item'):null;
+      if(!item) return;
+      if(item===open){ clearTimeout(tClose); return; }
+      clearTimeout(tOpen); clearTimeout(tClose);
+      tOpen=setTimeout(function(){ show(item); },150);
+    });
+    document.addEventListener('mouseout',function(e){
+      var el=e.target;
+      var item=el&&el.closest?el.closest('#list .item'):null;
+      if(!item||item!==open) return;
+      var to=e.relatedTarget;
+      if(to&&panel.contains(to)) return;
+      clearTimeout(tClose); tClose=setTimeout(hide,200);
+    });
+    pk.addEventListener('mouseleave',function(){ clearTimeout(tClose); tClose=setTimeout(hide,160); });
+    document.addEventListener('scroll',hide,true);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'||e.keyCode===27) hide(); });
+    document.addEventListener('click',function(e){
+      if(!open) return;
+      if(panel.contains(e.target)) return;
+      hide();
+    });
+  }
 })();

@@ -119,6 +119,7 @@
     var tree = [];
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
+      if (f.del) { tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null }); continue; }
       var blob = await api('/repos/' + OWNER + '/' + REPO + '/git/blobs', {
         method: 'POST', body: { content: f.content, encoding: f.b64 ? 'base64' : 'utf-8' }
       });
@@ -382,7 +383,7 @@
     var photo = S.file ? S.file.url : sitePath(S.photoUrl);
     var note = '';
     if (S.err) note = '<div class="anote bad">' + esc(S.err) + '</div>';
-    if (S.ok) note += '<div class="anote good">اتحفظ ونزل على GitHub — الكوميت <a href="https://github.com/' + OWNER + '/' + REPO + '/commit/' + esc(S.ok) + '" target="_blank" rel="noopener">' + esc(S.ok.slice(0, 7)) + '</a>. الموقع بيتحدث خلال دقيقة–دقيقتين، وبعدها اعمل refresh لصفحة الموبايل.</div>';
+    if (S.ok) note += '<div class="anote good">اتحفظ <b>' + esc(d.name || d.slug) + '</b> ونزل على GitHub — الكوميت <a href="https://github.com/' + OWNER + '/' + REPO + '/commit/' + esc(S.ok) + '" target="_blank" rel="noopener">' + esc(S.ok.slice(0, 7)) + '</a>. الموقع بيتحدث خلال دقيقة–دقيقتين، وبعدها اعمل refresh لصفحة الموبايل.</div>';
 
     app.innerHTML =
       '<div class="ahead">'
@@ -569,7 +570,9 @@
         var url = String(rd.result);
         var b64 = url.slice(url.indexOf(',') + 1);
         var ext = /png/.test(f.type) ? 'png' : /webp/.test(f.type) ? 'webp' : /gif/.test(f.type) ? 'gif' : 'jpg';
-        S.file = { url: url, b64: b64, ext: ext, name: f.name };
+        var bin = atob(b64), bytes = new Uint8Array(bin.length);
+        for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        S.file = { url: url, b64: b64, ext: ext, name: f.name, bytes: bytes };
         renderEdit();
       };
       rd.readAsDataURL(f);
@@ -648,6 +651,23 @@
     d.price_egp_min = pr.length ? pr[0] : null;
   }
 
+  /* بصمة قصيرة من بايتات الصورة: بندخلها في اسم الملف عشان كل صورة جديدة يبقى ليها
+     رابط جديد. من غير كده المتصفح بيفضل يعرض الصورة القديمة من الكاش (GitHub Pages
+     بيبعت max-age=600) ويبان إن الرفع مرجعش. */
+  async function imgHash(bytes) {
+    try {
+      var d = await crypto.subtle.digest('SHA-256', bytes);
+      var h = '';
+      var u = new Uint8Array(d);
+      for (var i = 0; i < 6; i++) h += ('0' + u[i].toString(16)).slice(-2);
+      return h;
+    } catch (e) {
+      var x = 2166136261;
+      for (var j = 0; j < bytes.length; j++) { x ^= bytes[j]; x = (x * 16777619) >>> 0; }
+      return x.toString(16);
+    }
+  }
+
   /* ---------------- الحفظ ---------------- */
   function validate() {
     var d = S.draft;
@@ -714,7 +734,12 @@
 
     var d = S.draft;
     (d.variants || []).forEach(function (v) { if (v.price != null && !v.currency) v.currency = 'جنية'; });
-    var photoVal = S.file ? ('img/photos/' + d.slug + '.' + S.file.ext) : (S.photoUrl || '');
+    var photoVal;
+    if (S.file) {
+      photoVal = 'img/photos/' + d.slug + '-' + (await imgHash(S.file.bytes)) + '.' + S.file.ext;
+    } else {
+      photoVal = S.photoUrl || '';
+    }
     if (S.isNew && !photoVal) photoVal = 'img/photos/placeholder.svg';   /* جهاز جديد من غير صورة: شكل افتراضي بدل صورة مكسورة */
     var photoChanged = photoVal !== (S.origPhotoUrl || '');
     var lines = changes(S.isNew ? null : S.orig, d);
@@ -755,6 +780,16 @@
         files.push({ path: 'data/photos.json', content: JSON.stringify(photos, null, 2) + '\n' });
       }
       if (S.file) files.push({ path: photoVal, content: S.file.b64, b64: true });
+
+      /* الملف القديم بتاع نفس الموبايل بنمسحه لو محدش تاني بيستخدمه */
+      var oldLocal = String(S.origPhotoUrl || '').split('?')[0];
+      if (photoChanged && oldLocal && oldLocal !== photoVal && oldLocal.indexOf('img/photos/') === 0
+          && oldLocal.indexOf('placeholder') < 0) {
+        var usedElsewhere = Object.keys(photos).some(function (k) {
+          return k !== d.slug && String(photos[k]).split('?')[0] === oldLocal;
+        });
+        if (!usedElsewhere) files.push({ path: oldLocal, del: true });
+      }
 
       if (photoChanged && !S.isNew) lines.push(photoVal ? 'الصورة اتغيرت' : 'الصورة اتشالت');
       var msg = (S.isNew ? 'إضافة جهاز من لوحة الإدارة: ' : 'لوحة الإدارة: ') + d.name

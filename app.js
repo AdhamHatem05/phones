@@ -278,15 +278,21 @@
       clearTimeout(tOpen); clearTimeout(tClose);
       tOpen=setTimeout(function(){ show(item); },150);
     });
+    /* آخر موضع للماوس: بنقفل بس لو الماوس برة اللوحة فعلاً، مش بمجرد خروج الحدث من الكارت */
+    var mx=-1,my=-1;
+    document.addEventListener('mousemove',function(e){ mx=e.clientX; my=e.clientY; },{passive:true});
+    function outOfPanel(){
+      var r=panel.getBoundingClientRect();
+      return !(mx>=r.left&&mx<=r.right&&my>=r.top&&my<=r.bottom);
+    }
+    function hideIfOut(){ if(outOfPanel()) hide(); }
     document.addEventListener('mouseout',function(e){
       var el=e.target;
       var item=el&&el.closest?el.closest('#list .item'):null;
       if(!item||item!==open) return;
-      var to=e.relatedTarget;
-      if(to&&panel.contains(to)) return;
-      clearTimeout(tClose); tClose=setTimeout(hide,200);
+      clearTimeout(tClose); tClose=setTimeout(hideIfOut,220);
     });
-    pk.addEventListener('mouseleave',function(){ clearTimeout(tClose); tClose=setTimeout(hide,160); });
+    pk.addEventListener('mouseleave',function(){ clearTimeout(tClose); tClose=setTimeout(hideIfOut,180); });
     document.addEventListener('scroll',hide,true);
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'||e.keyCode===27) hide(); });
     document.addEventListener('click',function(e){

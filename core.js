@@ -76,7 +76,7 @@
       +'<div class="pk-sub">'+DL.esc(DL.specLine(p))+'</div>'
       +'<div class="pk-specs">'+DL.rows(p,{noPrice:1})+'</div>'
       +((DL.reviews[p.slug]&&DL.reviews[p.slug].verdict)?'<div class="pk-verdict">'+DL.esc(DL.reviews[p.slug].verdict)+'</div>':'')
-      +(vs?'<div class="pk-vers"><div class="pk-vh">\u0627\u0644\u0646\u0633\u062e \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631</div>'+vs+'</div>':'')
+      +((ps&&vs)?'<div class="pk-vers"><div class="pk-vh">\u0627\u0644\u0646\u0633\u062e \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631</div>'+vs+'</div>':'')
       +'<div class="pk-meta">'
       +(ps?'<span class="pk-price"><i>\u0645\u0646</i>'+DL.esc(ps)+'</span>':'<span class="pk-price na">\u0645\u0641\u064a\u0634 \u0633\u0639\u0631 \u0645\u0646\u0634\u0648\u0631</span>')
       +(sc!=null?'<span class="pk-sc num">'+sc.toFixed(1)+'<i>/10</i></span>':'')

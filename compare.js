@@ -10,7 +10,7 @@
   var index=[], phones={};
   var onlyDiff=false;
 
-  fetch('data/index.json').then(function(r){return r.json();}).then(function(d){
+  fetch('data/index.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
     index=d;
     document.getElementById('allphones').innerHTML=d.map(function(p){return '<option value="'+esc(p.name)+'">';}).join('');
     var add=document.getElementById('add');
@@ -28,7 +28,7 @@
     var need=slugs.filter(function(s){return !phones[s];});
     if(!need.length){ render(); return; }
     Promise.all(need.map(function(s){
-      return fetch('data/phones/'+encodeURIComponent(s)+'.json').then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j) phones[s]=j; });
+      return fetch('data/phones/'+encodeURIComponent(s)+'.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j) phones[s]=j; });
     })).then(function(){
       slugs=slugs.filter(function(s){return phones[s];});
       render();

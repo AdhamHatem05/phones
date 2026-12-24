@@ -1,7 +1,9 @@
 /* استفتاء الأسبوع — نفس لغة الموقع: حدود 1px، خطوط صغيرة، لون أحمر واحد، من غير ظلال */
 
-.polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;margin:0}
-.polls.wide{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+/* auto-fill مش auto-fit: الكارت بيفضل بنفس المقاس مهما كان عدد الخيارات،
+   بدل ما خيارين يتفردوا على عرض الصفحة ويبقى جواهم فراغ كبير */
+.polls{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:9px;margin:0}
+.polls.wide{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
 
 .popt{
   position:relative;display:flex;flex-direction:column;gap:5px;align-items:stretch;

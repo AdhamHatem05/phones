@@ -1,8 +1,9 @@
 (function(){
-  var PHOTOS={},REVIEWS=null,CURRENT=null,PNAME='',FAM={};
+  var PHOTOS={},REVIEWS=null,CURRENT=null,PNAME='',FAM={},P=null;
   fetch('data/families.json').then(function(r){return r.json();}).then(function(d){
     ((d&&d.families)||[]).forEach(function(f){(f.slugs||[]).forEach(function(s){FAM[s]=f;});});
     if(CURRENT) setCrumb();
+    if(CURRENT&&P) seo(P);
   }).catch(function(){});
   function setCrumb(){
     var host=document.querySelector('.crumb'); if(!host) return;
@@ -11,7 +12,51 @@
       +(f?'<a href="family/'+f.slug+'/">'+esc(f.name)+'</a> ← ':'')
       +'<span>'+esc(PNAME)+'</span>';
   }
-  fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}}).catch(function(){});
+
+  // ===== بيانات الصفحة لمحركات البحث: canonical وog/twitter وJSON-LD =====
+  var SITE='https://adhamhatem05.github.io/phones/';
+  function setTag(tag,attr,key,val){
+    var sel=tag+'['+attr+'="'+key+'"]';
+    var el=document.head.querySelector(sel);
+    if(!el){ el=document.createElement(tag); el.setAttribute(attr,key); document.head.appendChild(el); }
+    if(tag==='link'){ el.setAttribute('href',val); } else { el.setAttribute('content',val); }
+  }
+  function seo(p){
+    var url=SITE+'phone.html?p='+encodeURIComponent(p.slug);
+    var title=document.title;
+    var desc=p.summary||'';
+    setTag('link','rel','canonical',url);
+    setTag('meta','name','description',desc);
+    setTag('meta','property','og:title',title);
+    setTag('meta','property','og:description',desc);
+    setTag('meta','property','og:url',url);
+    setTag('meta','name','twitter:title',title);
+    setTag('meta','name','twitter:description',desc);
+
+    var product={'@type':'Product','name':p.name,'url':url};
+    if(p.brand) product.brand={'@type':'Brand','name':p.brand};
+    if(desc) product.description=desc;
+    if(p.announced) product.releaseDate=p.announced;
+    var ph=PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg');
+    try{ product.image=[new URL(ph,SITE).href]; }catch(e){}
+    if(p.price_egp_min!=null){
+      var offer={'@type':'Offer','price':String(p.price_egp_min),'priceCurrency':'EGP','url':url};
+      if(p.status==='متاح للبيع'){ offer.availability='https://schema.org/InStock'; }
+      else if(p.status&&p.status.indexOf('قريب')===0){ offer.availability='https://schema.org/PreOrder'; }
+      product.offers=offer;
+    }
+
+    var crumbs=[{'@type':'ListItem','position':1,'name':'موبايلك','item':SITE}];
+    var f=FAM[p.slug];
+    if(f) crumbs.push({'@type':'ListItem','position':crumbs.length+1,'name':f.name,'item':SITE+'family/'+f.slug+'/'});
+    crumbs.push({'@type':'ListItem','position':crumbs.length+1,'name':p.name,'item':url});
+
+    var ld={'@context':'https://schema.org','@graph':[product,{'@type':'BreadcrumbList','itemListElement':crumbs}]};
+    var s=document.getElementById('ld-json');
+    if(!s){ s=document.createElement('script'); s.type='application/ld+json'; s.id='ld-json'; document.head.appendChild(s); }
+    s.textContent=JSON.stringify(ld);
+  }
+  fetch('data/photos.json').then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}if(CURRENT&&P) seo(P);}).catch(function(){});
   fetch('data/reviews.json').then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0]; }
@@ -38,6 +83,7 @@
   function paint(p){
     document.title=p.name+' — المواصفات والسعر | موبايلك';
     PNAME=p.name; CURRENT=p.slug; setCrumb();
+    P=p; seo(p);
     var src=document.getElementById('srcLink');
     if(p.url){ src.href=p.url; }
     else{ var sl=document.getElementById('srcLine'); if(sl) sl.textContent='المواصفات والسعر مدخّلة يدويًا في الدليل، من غير صفحة مصدر.'; }

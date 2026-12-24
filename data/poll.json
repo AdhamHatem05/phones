@@ -1,4 +1,30 @@
 {
+  "reasons": [
+    {
+      "key": "price",
+      "label": "السعر"
+    },
+    {
+      "key": "camera",
+      "label": "الكاميرا"
+    },
+    {
+      "key": "battery",
+      "label": "البطارية"
+    },
+    {
+      "key": "design",
+      "label": "الشكل"
+    },
+    {
+      "key": "brand",
+      "label": "الماركة"
+    },
+    {
+      "key": "perf",
+      "label": "الأداء"
+    }
+  ],
   "current": {
     "id": "20261224-1386",
     "question": "أحسن فلاجشيب مش صيني ؟",

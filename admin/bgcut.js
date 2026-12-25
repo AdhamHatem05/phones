@@ -298,25 +298,28 @@
     return { data: imgData, box: { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 } };
   }
 
-  /* قص على الشكل + مربع + تصدير */
+  /* قص على الشكل + تحطيط جوه مربع بهامش زي باقي الكتالوج + تصدير */
   function render(src, res, side) {
     var b = res.box;
-    var pad = Math.round(Math.max(b.w, b.h) * 0.04);
-    var cw = b.w + pad * 2, ch = b.h + pad * 2;
-    var tmp = document.createElement('canvas');
-    tmp.width = cw; tmp.height = ch;
-    var tctx = tmp.getContext('2d');
     var cutCanvas = document.createElement('canvas');
     cutCanvas.width = src.width; cutCanvas.height = src.height;
     cutCanvas.getContext('2d').putImageData(res.data, 0, 0);
-    tctx.drawImage(cutCanvas, b.x, b.y, b.w, b.h, pad, pad, b.w, b.h);
 
-    var sq = Math.max(cw, ch);
+    /* الهامش: 7.5% من كل ناحية، والصورة بتتحط كاملة جوه المربع (مش بتتقص) */
+    var MARGIN = 0.075;
+    var inner = side * (1 - 2 * MARGIN);
+    var k = Math.min(inner / b.w, inner / b.h);
+    var dw = Math.max(1, Math.round(b.w * k));
+    var dh = Math.max(1, Math.round(b.h * k));
+    if (dw > side) dw = side;
+    if (dh > side) dh = side;
+
     var out = document.createElement('canvas');
     out.width = side; out.height = side;
     var octx = out.getContext('2d');
     octx.imageSmoothingQuality = 'high';
-    octx.drawImage(tmp, Math.round((sq - cw) / 2), Math.round((sq - ch) / 2), cw, ch, 0, 0, side, side);
+    octx.drawImage(cutCanvas, b.x, b.y, b.w, b.h,
+      Math.round((side - dw) / 2), Math.round((side - dh) / 2), dw, dh);
     return out;
   }
 

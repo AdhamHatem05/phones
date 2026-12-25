@@ -129,3 +129,13 @@
 .awt>i{display:block;height:100%;background:var(--red);border-radius:2px}
 .awrow b{font-size:10.5px;color:var(--soft);font-variant-numeric:tabular-nums;min-width:30px;text-align:end}
 .awrow .awn{font-style:normal;color:var(--dim);font-size:10px;min-width:22px;text-align:end}
+
+/* شيل الخلفية أوتوماتيك في رفع الصور */
+.abg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--soft);cursor:pointer;line-height:1.6}
+.abg input{accent-color:var(--red);width:14px;height:14px;margin:0}
+.abhint{margin:0;font-size:10.5px;line-height:1.75;color:var(--dim)}
+.abhint.busy{color:var(--warn)}
+.abhint.ok{color:var(--good)}
+.thumb.on-light{background:#fff;border-color:var(--lineh)}
+.thumb.on-dark{background:#0c0d0e}
+.imgbtns{display:flex;gap:6px;flex-wrap:wrap}

@@ -5,6 +5,8 @@
     if(CURRENT) setCrumb();
     if(CURRENT&&P) seo(P);
   }).catch(function(){});
+  /* البديل المرسوم بيتبع الوضع: فاتح في الفاتح، غامق في الغامق */
+  function fbImg(slug){return 'data/img/'+(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark')+'/'+slug+'.svg';}
   function setCrumb(){
     var host=document.querySelector('.crumb'); if(!host) return;
     var f=FAM[CURRENT];
@@ -37,7 +39,7 @@
     if(p.brand) product.brand={'@type':'Brand','name':p.brand};
     if(desc) product.description=desc;
     if(p.announced) product.releaseDate=p.announced;
-    var ph=PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg');
+    var ph=PHOTOS[p.slug]||fbImg(p.slug);
     /* صورة المشاركة بتتكتب في الصفحة الثابتة نفسها (jpg)، فمش بنستبدلها بالـ webp هنا */
     try{ product.image=[new URL(ph,SITE).href]; }catch(e){}
     if(p.price_egp_min!=null){
@@ -61,7 +63,7 @@
     if(!s){ s=document.createElement('script'); s.type='application/ld+json'; s.id='ld-json'; document.head.appendChild(s); }
     s.textContent=JSON.stringify(ld);
   }
-  fetch('data/photos.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}if(CURRENT&&P) seo(P);}).catch(function(){});
+  fetch('data/photos.json?v=3',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(m){PHOTOS=m||{};var h=document.getElementById('hero');if(h&&CURRENT&&PHOTOS[CURRENT]){h.src=PHOTOS[CURRENT];}if(CURRENT&&P) seo(P);}).catch(function(){});
   fetch('data/reviews.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){REVIEWS=(d&&d.reviews)||{};renderReview();}).catch(function(){});
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1]+' '+p[0]; }
@@ -165,7 +167,7 @@
       : '';
     box.innerHTML=
       banner
-      +'<div class="phead"><img id="hero" src="'+(p.img||PHOTOS[p.slug]||('data/img/dark/'+p.slug+'.svg'))+'" onerror="this.onerror=null;this.src=\'data/img/dark/'+p.slug+'.svg\'"><div><h1>'+esc(p.name)+'</h1><div class="sub">'
+      +'<div class="phead"><img id="hero" src="'+(p.img||PHOTOS[p.slug]||fbImg(p.slug))+'" onerror="this.onerror=null;this.src=\''+fbImg(p.slug)+'\'"><div><h1>'+esc(p.name)+'</h1><div class="sub">'
       +subLine
       +'</div></div></div>'
       +'<div id="rv"></div>'

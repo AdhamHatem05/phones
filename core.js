@@ -28,7 +28,10 @@
   DL.priced=function(p){return (p.variants||[]).filter(function(v){return v.price!=null;});};
   DL.startPrice=function(p){var v=DL.priced(p);return v.length?Math.min.apply(null,v.map(function(x){return x.price;})):null;};
   DL.priceStr=function(p){var v=DL.priced(p);if(!v.length) return '';var min=v[0];v.forEach(function(x){if(x.price<min.price) min=x;});return DL.n(min.price)+' '+(min.currency||'');};
-  DL.img=function(p){return DL.photos[p.slug]||p.img||('data/img/dark/'+p.slug+'.svg');};
+  /* الوضع الفاتح: البديل المرسوم يبقى فاتح كمان، مش مربع غامق في صفحة فاتحة */
+  DL.light=function(){return document.documentElement.getAttribute('data-theme')==='light';};
+  DL.fallback=function(slug){return 'data/img/'+(DL.light()?'light':'dark')+'/'+slug+'.svg';};
+  DL.img=function(p){return DL.photos[p.slug]||p.img||DL.fallback(p.slug);};
   DL.score=function(p){var s=DL.scores[p.slug];return s==null?null:s;};
   DL.stats=function(list){
     var prices=list.map(DL.startPrice).filter(function(x){return x!=null;});
@@ -157,7 +160,7 @@
       DL.coming=d.filter(function(p){return p.coming;});
       DL.data=d.filter(function(p){return !p.coming;});
       return Promise.all([
-        fetch('data/photos.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
+        fetch('data/photos.json?v=3',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
         fetch('data/reviews.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
         fetch('data/families.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}),
         fetch('data/meta.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};})

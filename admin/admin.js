@@ -12,6 +12,7 @@
     token: '', verified: false, idx: [], rawIdx: '', photos: {},
     draft: null, orig: null, rawPhone: '', isNew: false,
     photoUrl: '', origPhotoUrl: '', file: null,
+    fileRaw: null, autoBg: true, cutting: false, cutNote: '', thumbLight: true,
     busy: false, loading: false, err: '', ok: null, q: ''
   };
 
@@ -444,11 +445,18 @@
       + '</details>'
 
       + '<section class="acard"><h2>الصورة</h2><div class="imgrow">'
-        + '<div class="thumb">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : '<span>مفيش صورة</span>') + '</div>'
+        + '<div class="thumb' + (S.file ? (S.thumbLight ? ' on-light' : ' on-dark') : '') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : '<span>مفيش صورة</span>') + '</div>'
         + '<div class="imgctl">'
           + '<label class="upl">ارفع صورة من جهازك<input type="file" accept="image/*" id="file" hidden></label>'
+          + '<label class="abg"><input type="checkbox" id="autobg"' + (S.autoBg ? ' checked' : '') + '> <span>شيل الخلفية أوتوماتيك</span></label>'
+          + '<p class="abhint">بنشيل الخلفية البيضا أو المتدرجة ونسيب الموبايل لوحده. لو النتيجة مش عاجباك اقفل الخيار وارفع PNG شفاف جاهز.</p>'
+          + (S.cutting ? '<p class="abhint busy">بشيل الخلفية…</p>' : '')
+          + (S.cutNote ? '<p class="abhint ok">' + esc(S.cutNote) + '</p>' : '')
           + '<input id="photourl" dir="ltr" placeholder="أو حط رابط صورة" value="' + esc(S.file ? '' : S.photoUrl) + '" aria-label="رابط الصورة">'
-          + (photo ? '<button type="button" class="del" id="delphoto">شيل الصورة</button>' : '')
+          + (photo ? '<div class="imgbtns">'
+            + (S.file ? '<button type="button" class="del" id="thumbbg">' + (S.thumbLight ? 'شوفها على غامق' : 'شوفها على فاتح') + '</button>' : '')
+            + '<button type="button" class="del" id="delphoto">شيل الصورة</button>'
+          + '</div>' : '')
         + '</div></div></section>'
 
       + '</form>'
@@ -576,19 +584,63 @@
         var ext = /png/.test(f.type) ? 'png' : /webp/.test(f.type) ? 'webp' : /gif/.test(f.type) ? 'gif' : 'jpg';
         var bin = atob(b64), bytes = new Uint8Array(bin.length);
         for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-        S.file = { url: url, b64: b64, ext: ext, name: f.name, bytes: bytes };
-        renderEdit();
+        S.fileRaw = { url: url, b64: b64, ext: ext, name: f.name, bytes: bytes };
+        if (S.autoBg && ext !== 'gif' && window.BGCut) applyCut();
+        else { S.file = S.fileRaw; S.cutNote = ''; renderEdit(); }
       };
       rd.readAsDataURL(f);
     };
+    if ($('autobg')) $('autobg').onchange = function (e) {
+      S.autoBg = e.target.checked;
+      try { localStorage.setItem('phones-autobg', S.autoBg ? '1' : '0'); } catch (er) {}
+      if (!S.fileRaw) { renderEdit(); return; }
+      if (S.autoBg && window.BGCut) applyCut();
+      else { S.file = S.fileRaw; S.cutNote = 'الصورة زي ما هي، من غير شيل خلفية.'; renderEdit(); }
+    };
+    if ($('thumbbg')) $('thumbbg').onclick = function () { S.thumbLight = !S.thumbLight; renderEdit(); };
     $('photourl').oninput = function (e) { S.photoUrl = e.target.value.trim(); S.file = null; };
     if ($('delphoto')) $('delphoto').onclick = function () { S.photoUrl = ''; S.file = null; renderEdit(); };
     $('save').onclick = function (e) { e.preventDefault(); save(); };
     frm.addEventListener('submit', function (e) { e.preventDefault(); save(); });
   }
 
-  function repaintVars() {
-    var d = S.draft;
+  function kb(n) { return (n >= 1024 ? Math.round(n / 1024) + ' ك.ب' : n + ' بايت'); }
+
+  /* شيل الخلفية من الصورة اللي اختارها، والنتيجة بتبقى هي اللي بتترفع */
+  function applyCut() {
+    var raw = S.fileRaw;
+    if (!raw || !window.BGCut) { S.file = raw; renderEdit(); return; }
+    S.cutting = true; S.cutNote = ''; S.file = null;
+    renderEdit();
+    window.BGCut.process(raw.url, { maxSide: 900, side: 420 }).then(function (r) {
+      S.cutting = false;
+      if (!r || !r.ok) {
+        S.file = raw;
+        S.cutNote = 'مقدرناش نفصل الخلفية من الصورة دي، فرفعناها زي ما هي.';
+        renderEdit();
+        return;
+      }
+      if (r.already) {
+        S.file = raw;
+        S.cutNote = 'الصورة شفافة أصلاً — رفعناها زي ما هي (' + kb(raw.bytes.length) + ').';
+        renderEdit();
+        return;
+      }
+      var b64 = String(r.dataUrl);
+      b64 = b64.slice(b64.indexOf(',') + 1);
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      S.file = { url: r.dataUrl, b64: b64, ext: 'webp', name: String(raw.name || 'photo').replace(/\.[^.]+$/, '') + '.webp', bytes: bytes };
+      S.cutNote = 'اتشالت الخلفية أوتوماتيك في ' + (r.ms / 1000).toFixed(1) + ' ثانية · ' + kb(r.size);
+      renderEdit();
+    }).catch(function () {
+      S.cutting = false; S.file = raw;
+      S.cutNote = 'حصلت مشكلة وإحنا بنشيل الخلفية، فرفعنا الأصل.';
+      renderEdit();
+    });
+  }
+
+  function repaintVars() {    var d = S.draft;
     $('vars').innerHTML = (d.variants || []).map(function (v, i) { return variantRow(v, i, (d.variants || []).length); }).join('');
   }
   function repaintSecs() {
@@ -830,6 +882,7 @@
 
   function boot() {
     S.token = getToken();
+    try { if (localStorage.getItem('phones-autobg') === '0') S.autoBg = false; } catch (e) {}
     loadSite().catch(function () {}).then(function () {
       if (!S.token) return render();
       verify().then(function () { render(); }).catch(function (e) {

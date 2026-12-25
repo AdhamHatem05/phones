@@ -274,8 +274,14 @@
     }
     function show(item){
       var a=item.querySelector('.cover'); if(!a) return;
-      var q=(a.getAttribute('href')||'').split('?')[1]||'';
-      var slug=new URLSearchParams(q).get('p'); if(!slug) return;
+      var href=a.getAttribute('href')||'';
+      var q=href.split('?')[1]||'';
+      var slug=new URLSearchParams(q).get('p');
+      if(!slug){ /* اللينكات بقت /p/<slug>/ مش ?p=<slug> */
+        var m=href.match(/(?:^|\/)p\/([^\/?#]+)/)||(a.href||'').match(/\/p\/([^\/?#]+)/);
+        if(m) slug=decodeURIComponent(m[1]);
+      }
+      if(!slug) return;
       var p=null;
       for(var i=0;i<DL.data.length;i++){ if(DL.data[i].slug===slug){p=DL.data[i];break;} }
       if(!p) return;
@@ -304,6 +310,7 @@
       var el=e.target;
       var item=el&&el.closest?el.closest('#list .item'):null;
       if(!item) return;
+      if(e.relatedTarget&&item.contains(e.relatedTarget)) return; /* لسه جوه نفس الكارت: مفيش خروج فعلي */
       if(item===pending){ pending=null; clearTimeout(tOpen); return; } /* مشي قبل ما الثانيتين تخلص */
       if(item!==open) return;
       clearTimeout(tClose); tClose=setTimeout(hideIfOut,220);

@@ -1,0 +1,81 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صفحة الموبايل — معاينة</title>
+<meta name="description" content="معاينة صفحة الموبايل بالتصميم الجديد.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Mono:wght@300;400&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../split.css">
+</head><body>
+<header class="site-header">
+  <div class="site-brand"><a class="site-title" href="../">موبايلك</a><div class="site-divider-v"></div><span class="site-tagline">كتالوج الأسعار — 2026</span></div>
+  <nav class="site-header-nav"><a href="../">الكتالوج</a><a href="../cheapest/">أرخص الموبايلات</a><a href="https://adhamhatem05.github.io/phones/">الموقع الحالي</a></nav>
+</header>
+<div class="p-page" id="page">
+  <div class="p-media"><span class="p-badge" id="badge"></span><img id="pimg" alt=""></div>
+  <div class="p-body">
+    <div class="p-brand" id="brand"></div>
+    <h1 class="p-name" id="name">…</h1>
+    <div class="p-price"><b id="price"></b><span>جنية</span><em id="pnote"></em></div>
+    <p class="p-sum" id="sum"></p>
+    <div class="pc" id="pc" style="display:none"><div><h3>مميزات</h3><ul id="pros"></ul></div><div class="neg"><h3>عيوب</h3><ul id="cons"></ul></div></div>
+    <dl class="specs" id="specs"></dl>
+    <div class="p-actions"><a class="btn" id="live">الصفحة الحقيقية</a><a class="btn ghost" href="../">كل الموبايلات</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var slug = new URLSearchParams(location.search).get('slug') || '';
+  function q(id){ return document.getElementById(id); }
+  function n(x){ return Number(x).toLocaleString('en-US'); }
+  Promise.all([
+    fetch('/phones/data/index.json').then(function(r){ return r.json(); }),
+    fetch('/phones/data/photos.json').then(function(r){ return r.json(); }),
+    fetch('/phones/data/reviews.json').then(function(r){ return r.json(); }).then(function(j){ return (j && j.reviews) || {}; }).catch(function(){ return {}; })
+  ]).then(function(res){
+    var idx = res[0], photos = res[1], rev = res[2] || {};
+    var p = idx.filter(function(x){ return x.slug === slug; })[0] || idx.filter(function(x){ return x.price_egp_min && !x.coming; })[0];
+    if (!p) return;
+    document.title = p.name + ' — معاينة | موبايلك';
+    q('brand').textContent = (p.brand || '') + (p.fiveg ? ' · 5G' : '');
+    q('name').textContent = p.name;
+    q('price').textContent = p.price_egp_min ? n(p.price_egp_min) : '—';
+    q('pnote').textContent = p.price_egp_min ? 'أقل سعر للنسخة الأساسية' : (p.price_note || 'السعر غير معروف');
+    q('sum').textContent = p.summary || '';
+    q('live').href = '/phones/p/' + encodeURIComponent(p.slug) + '/';
+    var ph = photos[p.slug] || p.img;
+    if (ph) q('pimg').src = '/phones/' + ph.replace(/^\//, '');
+    var AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    function arDate(s){
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+      return m ? (+m[3]) + ' ' + AR[(+m[2]) - 1] + ' ' + m[1] : (s || '');
+    }
+    var badge = [];
+    if (p.announced) badge.push('أعلن ' + arDate(p.announced));
+    if (p.status) badge.push(p.status);
+    q('badge').textContent = badge.join(' · ');
+    var rows = [
+      ['الشاشة', p.screen_inch ? p.screen_inch + ' بوصة' + (p.screen_type ? ' · ' + p.screen_type : '') : '—'],
+      ['المعالج', p.chipset_short || '—'],
+      ['الرام', p.ram_gb ? p.ram_gb + ' جيجا' : '—'],
+      ['التخزين', p.storage_gb ? p.storage_gb + ' جيجا' : '—'],
+      ['الكاميرا', p.main_cam_mp ? p.main_cam_mp + ' ميجا' : '—'],
+      ['البطارية', p.battery_mah ? n(p.battery_mah) + ' مللي أمبير' + (p.charge_w ? ' · شحن ' + p.charge_w + ' واط' : '') : '—'],
+      ['النسخ', (p.variants || []).map(function(v){ return (v.ram||'') + '/' + (v.storage||'') + (v.price ? ' — ' + n(v.price) + ' جنية' : ''); }).join(' · ') || '—']
+    ];
+    var r = rev && rev[p.slug];
+    if (r && (r.pros || r.cons)) {
+      q('pc').style.display = '';
+      q('pros').innerHTML = (r.pros || []).slice(0,3).map(function(x){ return '<li>' + x + '</li>'; }).join('');
+      q('cons').innerHTML = (r.cons || []).slice(0,2).map(function(x){ return '<li>' + x + '</li>'; }).join('');
+    }
+    var sc = r && r.score;
+    if (sc) rows.push(['تقييم الموقع', '<span dir="ltr">' + sc + ' / 10</span>']);
+    q('specs').innerHTML = rows.map(function(r){ return '<div class="spec"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  });
+})();
+</script>
+<footer class="site-footer"><span>آخر قراءة للأسعار: 24 ديسمبر 2026</span>
+<div class="footer-links"><a href="https://adhamhatem05.github.io/phones/">الموقع الحالي</a><span class="footer-dot">·</span><a href="../cheapest/">أرخص الموبايلات</a></div></footer>
+<script src="../split.js"></script></body></html>

@@ -10,7 +10,7 @@
 
 التشغيل:  python3 build/cheapest.py
 """
-import json, os, re, shutil
+import datetime, json, os, re, shutil
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
@@ -98,6 +98,22 @@ def num_str(v):
     return str(int(f)) if f == int(f) else str(f)
 
 
+FRESH_DAYS = 120  # السعر الأقدم من كده مايدخلش ترتيب «أرخص»
+
+
+def read_dt(p):
+    """تاريخ قراءة السعر (YYYY-MM-DD) كـ date، أو None لو مش موجود أو مش مقروء."""
+    try:
+        return datetime.date.fromisoformat(str(p.get('_read') or p.get('read_date') or ''))
+    except Exception:
+        return None
+
+
+def is_fresh(p, ref):
+    d = read_dt(p)
+    return bool(d) and (ref - d).days <= FRESH_DAYS
+
+
 def variants(p):
     vs = [v for v in (p.get('variants') or [])]
     return sorted(vs, key=lambda v: (v.get('storage') is None, v.get('storage') or 0))
@@ -140,14 +156,21 @@ def card(p, photos, scores):
         rows.append('<div class="v"><span>النسخة</span><b class="na">مفيش سعر</b></div>')
     sc = scores.get(slug)
     img = '<img src="%s" alt="" loading="lazy">' % escape(photo) if photo else ''
+    base_v = next((v for v in vs if v.get('price') is not None), None)
+    from_line = ''
+    if base_v is not None:
+        from_line = ('<div class="from" style="font-family:var(--sans);font-size:11px;color:var(--dim);'
+                     'margin:1px 0 3px">يبدأ من <b class="num" style="font-size:12.5px;color:var(--ink)">'
+                     '%s %s</b></div>') % (n(base_v.get('price')), escape(base_v.get('currency') or 'جنية'))
     return ('<article class="item">'
             '<a class="cover" href="%s" tabindex="-1" aria-hidden="true">%s</a>'
             '<a class="title" href="%s">%s</a>'
             '<div class="sub">%s</div>'
+            '%s'
             '<div class="vers">%s</div>'
             '<div class="foot"><span>%s</span>%s%s<span class="yr">%s</span></div>'
             '</article>') % (
-        href, img, href, escape(p['name']), escape(spec_line(p)), ''.join(rows),
+        href, img, href, escape(p['name']), escape(spec_line(p)), from_line, ''.join(rows),
         escape(p.get('brand') or ''),
         '<span class="g5">5G</span>' if p.get('fiveg') else '',
         ('<span class="sc num" title="تقييم الموقع">%.1f<i>/10</i></span>' % sc) if sc is not None else '',
@@ -225,7 +248,23 @@ def main():
         rev = {}
     scores = {k: v.get('score') for k, v in rev.items() if isinstance(v, dict) and v.get('score') is not None}
 
-    live = [p for p in idx if not p.get('coming') and price_of(p)]
+    # تاريخ قراءة السعر لكل موبايل: من data/stale.json (بيتولد في build/stale.py)
+    reads = {}
+    try:
+        sj = json.load(open(os.path.join(ROOT, 'data', 'stale.json'), encoding='utf-8'))
+        for r in (sj.get('rows') or []):
+            if r.get('slug') and r.get('read_date'):
+                reads[r['slug']] = r['read_date']
+    except Exception:
+        reads = {}
+    for p in idx:
+        if reads.get(p['slug']):
+            p['_read'] = reads[p['slug']]
+
+    today = datetime.date.today()
+    priced = [p for p in idx if not p.get('coming') and price_of(p)]
+    live = [p for p in priced if is_fresh(p, today)]
+    stale_dropped = len(priced) - len(live)
     read_date = max([p.get('read_date') or '' for p in idx] or [''])
     if not read_date:
         meta = json.load(open(os.path.join(ROOT, 'data', 'meta.json'), encoding='utf-8'))
@@ -309,9 +348,12 @@ def main():
             kpi(q['count'], 'موديل', unit=False),
             kpi(n(nmin), 'أرخص سعر'),
             kpi(n(nmax), 'أغلى سعر')))
+        page_oldest = min([p.get('_read') or p.get('read_date') or read_date for p in sel] or [read_date])
+        q['oldest'] = page_oldest
         sh = ('<div class="sh"><div class="shtop"><div class="sht">'
-              '<div class="bsub">آخر قراءة للأسعار: %s · الأسعار بالجنيه المصري</div></div>%s</div>%s</div>'
-              % (fd(read_date), kpis, chips(q['slug'], PAGES)))
+              '<div class="bsub">أقدم قراءة سعر في الصفحة: %s · أحدث قراءة: %s · الأسعار بالجنيه المصري</div>'
+              '</div>%s</div>%s</div>'
+              % (fd(page_oldest), fd(read_date), kpis, chips(q['slug'], PAGES)))
 
         cards = ''.join(card(p, photos, scores) for p in sel)
         notes = ('<div class="about-body">'
@@ -319,12 +361,12 @@ def main():
                  '<p>السعر المكتوب هو أقل سعر للنسخة الأساسية عندنا. لو الموبايل ليه أكتر من نسخة رام أو تخزين، '
                  'سعر كل نسخة مكتوب على الكارت وفي صفحة الموبايل نفسها.</p>'
                  '<h2>الأسعار دي منين</h2>'
-                 '<p>الأسعار منقولة من صفحات مصرية منشورة زي ما هي، وآخر قراءة عندنا كانت %s. '
-                 'السعر في السوق بيتغير، فاتأكد من المتجر قبل ما تشتري.</p>'
+                 '<p>الأسعار منقولة من صفحات مصرية منشورة زي ما هي. أحدث قراءة عندنا كانت %s، '
+                 'وأقدم سعر في الصفحة دي اتقرأ في %s. السعر في السوق بيتغير، فاتأكد من المتجر قبل ما تشتري.</p>'
                  '<h2>ليه عدد الموبايلات هنا أقل من الكتالوج</h2>'
                  '<p>الموبايلات اللي بتتباع بره مصر بسعر دولار مش داخلة في الصفحات دي، لأن مفيش ليها سعر مصري. '
                  'هي موجودة في الكتالوج بس معلّم عليها إن سعرها أمريكي.</p>'
-                 '</div>' % fd(read_date))
+                 '</div>' % (fd(read_date), fd(page_oldest)))
 
         body = ('    <section class="mast about"><h1>%s</h1><p>%s</p></section>\n'
                 '    %s\n'
@@ -383,7 +425,8 @@ def main():
          'min': q['min'], 'max': q['max']} for q in made]}
     json.dump(out, open(os.path.join(ROOT, 'data', 'cheapest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
-    print('cheapest: %d صفحة + الجامع (%s)' % (len(made), '، '.join('%s:%d' % (q['slug'], q['count']) for q in made)))
+    print('cheapest: %d صفحة + الجامع (%s) — %d موبايل قديم اتشال من الترتيب'
+          % (len(made), '، '.join('%s:%d' % (q['slug'], q['count']) for q in made), stale_dropped))
 
 
 if __name__ == '__main__':

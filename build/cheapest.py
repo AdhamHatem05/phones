@@ -18,20 +18,27 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://adhatem05.github.io/phones"
 SITE = "https://adhamhatem05.github.io/phones"
 ICON = SITE + "/og.png"
+BASE = "/phones"  # الموقع بيتنشر تحت /phones/ على GitHub Pages
+
+
+def u(path=''):
+    """لينك داخلي مطلق من جذر الموقع: بيشتغل من أي عمق ومن غير ما يعتمد على <base>."""
+    return BASE + '/' + path.lstrip('/')
 AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
              'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 
 HEAD = ("<script>try{if(localStorage.getItem('phones-theme')==='light')"
         "document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>")
 
-NAV = ('<nav><a href="index.html">كل الموبايلات</a>'
-       '<a href="cheapest/" class="on">أرخص الموبايلات</a>'
-       '<a href="coming.html">قادم</a><a href="compare.html">مقارنة</a>'
-       '<a href="about.html">عن الموقع</a></nav>')
+NAV = ('<nav><a href="%s">كل الموبايلات</a>'
+       '<a href="%s" class="on">أرخص الموبايلات</a>'
+       '<a href="%s">قادم</a><a href="%s">مقارنة</a>'
+       '<a href="%s">عن الموقع</a></nav>') % (
+    u('index.html'), u('cheapest/'), u('coming.html'), u('compare.html'), u('about.html'))
 
 FOOT = ('المواصفات والأسعار من صفحات الموبايلات على '
         '<a href="https://mobizil.com/" rel="nofollow noopener" target="_blank">موبيزل</a>، '
-        'منقولة زي ما هي بنفس العملة والرقم. · <a href="about.html">من نحن</a>')
+        'منقولة زي ما هي بنفس العملة والرقم. · <a href="%s">من نحن</a>') % u('about.html')
 
 TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -58,7 +65,7 @@ TPL = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 </head><body>
 {header}
 <div class="wrap">
-  <div class="crumb"><a href="index.html">كل الموبايلات</a> ← <a href="cheapest/">أرخص الموبايلات</a> ← <span>{crumb}</span></div>
+  <div class="crumb">{home} ← <a href="{hub}">أرخص الموبايلات</a> ← <span>{crumb}</span></div>
   <main>
 {body}
     <footer>{foot}</footer>
@@ -118,7 +125,7 @@ def spec_line(p):
 
 def card(p, photos, scores):
     slug = p['slug']
-    href = 'p/' + quote(slug, safe='') + '/'
+    href = u('p/' + quote(slug, safe='') + '/')
     photo = photos.get(slug) or p.get('img') or ''
     vs = variants(p)
     rows = []
@@ -174,8 +181,9 @@ def chips(here, all_pages):
     for q in all_pages:
         if q['slug'] == here:
             continue
-        out.append('<a href="../%s/">%s<span class="c">%d</span></a>' % (q['slug'], escape(q['nav']), q['count']))
-    out.append('<a href="../" class="back">كل الصفحات ←</a></div>')
+        out.append('<a href="%s">%s<span class="c">%d</span></a>'
+                   % (u('cheapest/%s/' % q['slug']), escape(q['nav']), q['count']))
+    out.append('<a href="%s" class="back">كل الصفحات ←</a></div>' % u('cheapest/'))
     return ''.join(out)
 
 
@@ -262,6 +270,9 @@ def main():
     src = open(os.path.join(ROOT, 'compare.html'), encoding='utf-8').read()
     m = re.search(r'<header class="top">.*?</header>', src, re.S)
     header = re.sub(r'<nav>.*?</nav>', NAV, m.group(0), flags=re.S)
+    # اللوجو كمان مطلق، عشان مايعتمدش على <base>
+    header = header.replace('class="logo" href="index.html"',
+                            'class="logo" href="%s"' % u('index.html'))
 
     made = []
     for q in PAGES:
@@ -318,30 +329,32 @@ def main():
         body = ('    <section class="mast about"><h1>%s</h1><p>%s</p></section>\n'
                 '    %s\n'
                 '    <div class="sechead2"><h2>الأرخص الأول</h2><span class="sub">%d موبايل</span>'
-                '<a class="more" href="index.html">كل الموبايلات ←</a></div>\n'
+                '<a class="more" href="%s">كل الموبايلات ←</a></div>\n'
                 '    <div class="grid">%s</div>\n'
                 '    %s\n'
-                '    <div class="backrow"><a class="btn ghost sm" href="cheapest/">كل صفحات أرخص</a>'
-                '<a class="btn ghost sm" href="compare.html">قارن بين موبايلين</a>'
-                '<a class="btn ghost sm" href="index.html">كل الموبايلات</a></div>\n'
-                % (escape(q['h1']), intro, sh, q['count'], cards, notes))
+                '    <div class="backrow"><a class="btn ghost sm" href="%s">كل صفحات أرخص</a>'
+                '<a class="btn ghost sm" href="%s">قارن بين موبايلين</a>'
+                '<a class="btn ghost sm" href="%s">كل الموبايلات</a></div>\n'
+                % (escape(q['h1']), intro, sh, q['count'], u('index.html'), cards, notes,
+                   u('cheapest/'), u('compare.html'), u('index.html')))
 
         html = TPL.format(head=HEAD, title=escape(q['t']), desc=escape(desc),
                           canon=SITE + '/cheapest/%s/' % q['slug'], icon=ICON,
                           ld=ld_list(q['h1'], [(p['name'], p['slug']) for p in sel]),
-                          base='../../', header=header, crumb=escape(q['h1']), body=body, foot=FOOT)
+                          base='../../', header=header, crumb=escape(q['h1']), body=body, foot=FOOT,
+                          home='<a href="%s">كل الموبايلات</a>' % u('index.html'), hub=u('cheapest/'))
         write(os.path.join(ROOT, 'cheapest', q['slug'], 'index.html'), html)
         made.append(q)
 
     # صفحة الجامع
     if made:
         rows = ''.join(
-            '<a class="item" href="%s/" style="border:1px solid var(--line);border-radius:8px;'
+            '<a class="item" href="%s" style="border:1px solid var(--line);border-radius:8px;'
             'background:var(--panel2);padding:11px 13px;gap:3px">'
             '<div class="title" style="height:auto;margin:0 0 3px">%s</div>'
             '<div class="sub" style="white-space:normal">%d موبايل · من %s جنيه</div>'
             '<div class="foot"><span>%s</span><span class="yr">%s ←</span></div></a>'
-            % (q['slug'], escape(q['h1']), q['count'], n(q['min']),
+            % (u('cheapest/%s/' % q['slug']), escape(q['h1']), q['count'], n(q['min']),
                'رينج سعر' if q['kind'] == 'band' else q['brand'], 'شوف الصفحة')
             for q in made)
         total = sum(q['count'] for q in made)
@@ -352,16 +365,17 @@ def main():
                 '    <div class="about-body"><h2>الصفحات دي بتتحدث لوحدها</h2>'
                 '<p>كل صفحة بتتبني من بيانات الكتالوج وقت ما الأسعار تتعدل، فمفيش رقم مكتوب بإيد هنا. '
                 'ولو موبايل نزل سعره أو اتضاف جديد، مكانه في الصفحة بيتغير معاه.</p></div>\n'
-                '    <div class="backrow"><a class="btn ghost sm" href="../index.html">كل الموبايلات</a>'
-                '<a class="btn ghost sm" href="../compare.html">مقارنة</a></div>\n'
-                % (fd(read_date), rows))
+                '    <div class="backrow"><a class="btn ghost sm" href="%s">كل الموبايلات</a>'
+                '<a class="btn ghost sm" href="%s">مقارنة</a></div>\n'
+                % (fd(read_date), rows, u('index.html'), u('compare.html')))
         html = TPL.format(head=HEAD,
                           title='أرخص الموبايلات في مصر — بالسعر والماركة | موبايلك',
                           desc=('أرخص الموبايلات في مصر مقسمة بالسعر والماركة: تحت 10 آلاف، 10–15 ألف، '
                                 '15–20 ألف، وأرخص شاومي وسامسونج وأوبو. الأسعار الحالية من الكتالوج.'),
                           canon=SITE + '/cheapest/', icon=ICON,
                           ld='', base='../', header=header,
-                          crumb='أرخص الموبايلات', body=body, foot=FOOT)
+                          crumb='أرخص الموبايلات', body=body, foot=FOOT,
+                          home='<a href="%s">كل الموبايلات</a>' % u('index.html'), hub=u('cheapest/'))
         write(os.path.join(ROOT, 'cheapest', 'index.html'), html)
 
     out = {'generated': read_date, 'pages': [

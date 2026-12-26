@@ -1,27 +1,44 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صفحة الموبايل — معاينة</title>
-<meta name="description" content="معاينة صفحة الموبايل بالتصميم الجديد.">
+<title>صفحة الموبايل (معاينة)</title>
+<meta name="description" content="معاينة صفحة الموبايل بكل تفاصيلها.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Mono:wght@300;400&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../split.css">
-</head><body>
+</head><body class="prod">
 <header class="site-header">
   <div class="site-brand"><a class="site-title" href="../">موبايلك</a><div class="site-divider-v"></div><span class="site-tagline">كتالوج الأسعار — 2026</span></div>
-  <nav class="site-header-nav"><a href="../">الكتالوج</a><a href="../cheapest/">أرخص الموبايلات</a><a href="https://adhamhatem05.github.io/phones/">الموقع الحالي</a></nav>
+  <nav class="site-header-nav"><a href="../">الرئيسية</a><a href="../all/">كل الموبايلات</a><a href="../cheapest/">أرخص الموبايلات</a><a href="https://adhamhatem05.github.io/phones/">الموقع الحالي</a></nav>
 </header>
 <div class="p-page" id="page">
   <div class="p-media"><span class="p-badge" id="badge"></span><img id="pimg" alt=""></div>
   <div class="p-body">
     <div class="p-brand" id="brand"></div>
     <h1 class="p-name" id="name">…</h1>
+    <div class="p-status" id="status"></div>
     <div class="p-price"><b id="price"></b><span>جنية</span><em id="pnote"></em></div>
-    <p class="p-sum" id="sum"></p>
-    <div class="pc" id="pc" style="display:none"><div><h3>مميزات</h3><ul id="pros"></ul></div><div class="neg"><h3>عيوب</h3><ul id="cons"></ul></div></div>
-    <dl class="specs" id="specs"></dl>
-    <div class="p-actions"><a class="btn" id="live">الصفحة الحقيقية</a><a class="btn ghost" href="../">كل الموبايلات</a></div>
+
+    <section class="p-sec"><h2>النسخ والأسعار</h2><ul class="vlist" id="variants"></ul><div class="dates" id="dates"></div></section>
+
+    <section class="p-sec" id="scoreSec" style="display:none"><h2>تقييم موبايلك</h2>
+      <div class="score">
+        <div><div class="num"><b id="scoreN"></b><span>/10</span></div>
+          <div class="bar"><i id="scoreBar" style="width:0"></i></div>
+          <div class="cap" id="scoreCap"></div></div>
+        <div class="meta"><p class="verdict" id="verdict"></p>
+          <div class="pc" id="pc" style="display:none"><div><h3>مميزات</h3><ul id="pros"></ul></div><div class="neg"><h3>عيوب</h3><ul id="cons"></ul></div></div>
+          <p class="who" id="who"></p></div>
+      </div>
+    </section>
+
+    <section class="p-sec"><h2>المواصفات</h2><div id="specs"></div></section>
+    <section class="p-sec" id="emptSec" style="display:none"><h2>خصائص سايبها المصدر من غير قيمة</h2><div class="dates" id="empties"></div></section>
+    <section class="p-sec" id="srcSec" style="display:none"><h2>المصادر</h2><div class="srcs" id="srcs"></div></section>
+    <section class="p-sec" id="relSec" style="display:none"><h2>موبايلات تانية في نفس العيلة</h2><ul class="rel" id="rel"></ul></section>
+
+    <div class="p-actions"><a class="btn" id="live">الصفحة الحقيقية</a><a class="btn ghost" id="cmp">قارن بموبايل تاني</a><a class="btn ghost" id="allbtn" href="../all/">كل الموبايلات</a></div>
   </div>
 </div>
 <script>
@@ -29,51 +46,158 @@
   var slug = new URLSearchParams(location.search).get('slug') || '';
   function q(id){ return document.getElementById(id); }
   function n(x){ return Number(x).toLocaleString('en-US'); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function clean(s){
+    return String(s==null?'':s)
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/data:image\/[^\s)"']+/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  var AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function arDate(s){
+    s = String(s||'');
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (m) return (+m[3]) + ' ' + AR[(+m[2]) - 1] + ' ' + m[1];
+    var d = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
+    if (d) return (+d[1]) + ' ' + AR[(+d[2]) - 1] + ' ' + d[3];
+    return s;
+  }
+  function notFound(){
+    q('brand').textContent = '';
+    q('name').textContent = 'مش لاقي الموبايل ده';
+    q('status').textContent = 'اللينك ممكن يكون قديم، أو اسم الموبايل مكتوب غلط.';
+    q('price').textContent = '—';
+    q('pnote').textContent = 'اختار موبايل من الكتالوج';
+    var im = document.getElementById('pimg'); if (im) im.style.display = 'none';
+    var bd = document.getElementById('badge'); if (bd) bd.style.display = 'none';
+    var lv = q('live'); if (lv) { lv.textContent = 'كل الموبايلات'; lv.href = '../all/'; }
+    var ab = document.getElementById('allbtn'); if (ab) ab.style.display = 'none';
+    var md = document.querySelector('.p-media'); if (md) md.style.display = 'none';
+    [].forEach.call(document.querySelectorAll('.p-sec'), function(sc){ sc.style.display = 'none'; });
+    var cm = q('cmp'); if (cm) cm.style.display = 'none';
+    document.title = 'مش لاقي الموبايل — معاينة | موبايلك';
+  }
+  function loadFailed(){
+    q('name').textContent = 'البيانات مش راضية تحمل';
+    q('status').textContent = 'جرّب تعمل ريفريش للصفحة، أو ارجع للكتالوج.';
+    var im = document.getElementById('pimg'); if (im) im.style.display = 'none';
+  }
   Promise.all([
     fetch('/phones/data/index.json').then(function(r){ return r.json(); }),
     fetch('/phones/data/photos.json').then(function(r){ return r.json(); }),
-    fetch('/phones/data/reviews.json').then(function(r){ return r.json(); }).then(function(j){ return (j && j.reviews) || {}; }).catch(function(){ return {}; })
+    fetch('/phones/data/reviews.json').then(function(r){ return r.json(); }).then(function(j){ return (j && j.reviews) || {}; }).catch(function(){ return {}; }),
+    fetch('/phones/data/phones/' + encodeURIComponent(slug) + '.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
   ]).then(function(res){
-    var idx = res[0], photos = res[1], rev = res[2] || {};
-    var p = idx.filter(function(x){ return x.slug === slug; })[0] || idx.filter(function(x){ return x.price_egp_min && !x.coming; })[0];
-    if (!p) return;
+    var idx = res[0], photos = res[1], rev = res[2] || {}, full = res[3];
+    var p = idx.filter(function(x){ return x.slug === slug; })[0];
+    if (!p && !slug) p = idx.filter(function(x){ return x.price_egp_min && !x.coming; })[0];
+    if (!p) { notFound(); return; }
+    var d = full && full.slug === p.slug ? full : p;
     document.title = p.name + ' — معاينة | موبايلك';
+
     q('brand').textContent = (p.brand || '') + (p.fiveg ? '  ·  5G' : '');
     q('name').textContent = p.name;
+    var st = [];
+    if (p.status) st.push(p.status);
+    if (p.announced) st.push('أعلن ' + arDate(p.announced));
+    if (p.gens && p.gens.length) st.push(p.gens.join(' · '));
+    q('status').textContent = st.join('  ·  ');
+
     q('price').textContent = p.price_egp_min ? n(p.price_egp_min) : '—';
-    q('pnote').textContent = p.price_egp_min ? 'أقل سعر للنسخة الأساسية' : (p.price_note || 'السعر غير معروف');
-    q('sum').textContent = p.summary || '';
-    q('live').href = '/phones/p/' + encodeURIComponent(p.slug) + '/';
+    q('pnote').textContent = p.price_egp_min ? 'أقل سعر للنسخة الأساسية' : (p.price_note || 'السعر غير منشور');
+
+    // النسخ كلها بسعر كل واحدة
+    var prices = d.price_egp || [];
+    var vlist = q('variants');
+    if (prices.length) {
+      vlist.innerHTML = prices.map(function(v, i){
+        var label = v.variant || ('نسخة ' + (i+1));
+        return '<li' + (i === 0 ? ' class="base"' : '') + '><span class="vl">' + esc(label) + '</span>'
+          + '<span class="vp">' + (v.amount != null ? n(v.amount) + '<i>' + esc(v.currency || 'جنية') + '</i>' : '—') + '</span></li>';
+      }).join('');
+    } else if (d.variants && d.variants.length) {
+      vlist.innerHTML = d.variants.map(function(v, i){
+        var label = (v.ram ? v.ram + ' جيجا رام' : '') + (v.storage ? ' · ' + v.storage + ' جيجا' : '');
+        return '<li' + (i === 0 ? ' class="base"' : '') + '><span class="vl">' + esc(label || ('نسخة ' + (i+1))) + '</span>'
+          + '<span class="vp">' + (v.price != null ? n(v.price) + '<i>' + esc(v.currency || 'جنية') + '</i>' : '—') + '</span></li>';
+      }).join('');
+    } else {
+      vlist.innerHTML = '<li><span class="vl">النسخة الأساسية</span><span class="vp">—</span></li>';
+    }
+
+    var dates = [];
+    if (d.price_updated) dates.push('آخر تحديث للسعر عند المصدر: ' + esc(arDate(d.price_updated)));
+    if (d.read_date) dates.push('قرأناه في: ' + esc(arDate(d.read_date)));
+    if (!d.price_updated && d.read_date) dates[dates.length-1] = 'المصدر مش ناشر سعر للموبايل ده، واتأكدنا من صفحته في ' + esc(arDate(d.read_date));
+    if (d.url) dates.push('<a href="' + esc(d.url) + '" target="_blank" rel="nofollow noopener">صفحة الموبايل عند المصدر ↗</a>');
+    q('dates').innerHTML = dates.join('<br>');
+
+    // التقييم
+    var r = rev[p.slug];
+    if (r && r.score != null) {
+      q('scoreSec').style.display = '';
+      q('scoreN').textContent = (+r.score).toFixed(1);
+      q('scoreBar').style.width = Math.max(3, Math.min(100, (+r.score) * 10)) + '%';
+      q('scoreCap').textContent = (r.basis === 'value' ? 'قيمة مقابل السعر' : 'مواصفات') + (r.bracket ? '  ·  فئة ' + r.bracket : '');
+      q('verdict').textContent = r.verdict || '';
+      if (r.pros || r.cons) {
+        q('pc').style.display = '';
+        q('pros').innerHTML = (r.pros || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+        q('cons').innerHTML = (r.cons || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('')
+          + (r.cons_note ? '<li>' + esc(r.cons_note) + '</li>' : '');
+      }
+      if (r.who) q('who').innerHTML = '<b>مناسب لمين</b>' + esc(r.who);
+    }
+
+    // المواصفات: كل الأقسام وكل الصفوف
+    var secs = d.sections || [];
+    q('specs').innerHTML = secs.map(function(sec){
+      var rows = (sec.fields || []).map(function(f){
+        var v = clean(f.value);
+        if (!v) return '';
+        return '<div class="srow2"><dt>' + esc(clean(f.label)) + '</dt><dd>' + esc(v) + '</dd></div>';
+      }).join('');
+      return '<div class="sgroup"><h3>' + esc(sec.name) + '</h3><dl>' + rows + '</dl></div>';
+    }).join('') || '<p class="dates">المواصفات التفصيلية مش متاحة في بيانات الموبايل ده.</p>';
+
+    // الخانات الفاضية
+    var empt = (d.empty_fields || []).map(clean).filter(function(x){ return x && x.indexOf('data:image') < 0; });
+    if (empt.length) {
+      q('emptSec').style.display = '';
+      q('empties').innerHTML = empt.map(function(x){ return '· ' + esc(x); }).join('<br>')
+        + '<br>المصدر سايب الخانات دي فاضية، فمفيش هنا أي تأكيد إن الموبايل بيدعمها أو لأ.';
+    }
+
+    // المصادر
+    var srcs = (d.sources || []).filter(function(x){ return x && x.url; });
+    if (srcs.length) {
+      q('srcSec').style.display = '';
+      q('srcs').innerHTML = srcs.map(function(x){
+        return '<a href="' + esc(x.url) + '" target="_blank" rel="nofollow noopener">' + esc(x.name || 'مصدر') + '</a>';
+      }).join('');
+    }
+
+    // موبايلات تانية في نفس العيلة
+    var rel = idx.filter(function(x){ return x.fam && x.fam === p.fam && x.slug !== p.slug && x.price_egp_min; })
+                 .sort(function(a,b){ return a.price_egp_min - b.price_egp_min; }).slice(0, 4);
+    if (rel.length) {
+      q('relSec').style.display = '';
+      q('rel').innerHTML = rel.map(function(x){
+        return '<li><a href="?slug=' + encodeURIComponent(x.slug) + '"><span class="rn">' + esc(x.name) + '</span>'
+          + '<span class="rp">' + n(x.price_egp_min) + ' جنية</span></a></li>';
+      }).join('');
+    }
+
     var ph = photos[p.slug] || p.img;
     if (ph) q('pimg').src = '/phones/' + ph.replace(/^\//, '');
-    var AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    function arDate(s){
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
-      return m ? (+m[3]) + ' ' + AR[(+m[2]) - 1] + ' ' + m[1] : (s || '');
-    }
     var badge = [];
     if (p.announced) badge.push('أعلن ' + arDate(p.announced));
     if (p.status) badge.push(p.status);
     q('badge').textContent = badge.join(' · ');
-    var rows = [
-      ['الشاشة', p.screen_inch ? p.screen_inch + ' بوصة' + (p.screen_type ? ' · ' + p.screen_type : '') : '—'],
-      ['المعالج', p.chipset_short || '—'],
-      ['الرام', p.ram_gb ? p.ram_gb + ' جيجا' : '—'],
-      ['التخزين', p.storage_gb ? p.storage_gb + ' جيجا' : '—'],
-      ['الكاميرا', p.main_cam_mp ? p.main_cam_mp + ' ميجا' : '—'],
-      ['البطارية', p.battery_mah ? n(p.battery_mah) + ' مللي أمبير' + (p.charge_w ? ' · شحن ' + p.charge_w + ' واط' : '') : '—'],
-      ['النسخ', (p.variants || []).map(function(v){ return (v.ram||'') + '/' + (v.storage||'') + (v.price ? ' — ' + n(v.price) + ' جنية' : ''); }).join(' · ') || '—']
-    ];
-    var r = rev && rev[p.slug];
-    if (r && (r.pros || r.cons)) {
-      q('pc').style.display = '';
-      q('pros').innerHTML = (r.pros || []).slice(0,3).map(function(x){ return '<li>' + x + '</li>'; }).join('');
-      q('cons').innerHTML = (r.cons || []).slice(0,2).map(function(x){ return '<li>' + x + '</li>'; }).join('');
-    }
-    var sc = r && r.score;
-    if (sc) rows.push(['تقييم الموقع', '<span dir="ltr">' + sc + ' / 10</span>']);
-    q('specs').innerHTML = rows.map(function(r){ return '<div class="spec"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
-  });
+
+    q('live').href = '/phones/p/' + encodeURIComponent(p.slug) + '/';
+    q('cmp').href = '/phones/compare.html?p=' + encodeURIComponent(p.slug);
+  }).catch(function(){ loadFailed(); });
 })();
 </script>
 <footer class="site-footer"><span>آخر قراءة للأسعار: 24 ديسمبر 2026</span>

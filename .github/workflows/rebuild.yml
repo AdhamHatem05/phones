@@ -34,6 +34,8 @@ jobs:
           python3 build/index.py
           python3 build/meta.py
           python3 build/families.py
+          python3 build/stale.py
+          python3 build/cheapest.py
           python3 build/reviews.py
           python3 build/pages.py
           python3 build/phone_pages.py

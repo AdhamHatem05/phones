@@ -12,7 +12,7 @@
     token: '', verified: false, idx: [], rawIdx: '', photos: {},
     draft: null, orig: null, rawPhone: '', isNew: false,
     photoUrl: '', origPhotoUrl: '', file: null,
-    fileRaw: null, autoBg: true, cutting: false, cutNote: '', thumbLight: true,
+    fileRaw: null, autoBg: true, cutting: false, cutNote: '', thumbLight: true, stale: null,
     busy: false, loading: false, err: '', ok: null, q: ''
   };
 
@@ -171,6 +171,10 @@
       S.draft = null; S.isNew = false; S.err = '';
       return window.ADM_POLL ? window.ADM_POLL.render(app, S, render) : renderList();
     }
+    if (h === 'stale') {
+      S.draft = null; S.isNew = false; S.err = '';
+      return renderStale();
+    }
     if (h === 'new') {
       if (S.draft && S.isNew) return renderEdit();
       if (S.loading) return;
@@ -250,7 +254,8 @@
       + ok
       + '<div class="admbar">' +
           '<input id="aq" type="search" placeholder="ابحث باسم الموبايل أو الماركة…" value="' + esc(S.q) + '" aria-label="بحث">' +
-          '<a class="btn ghost" href="#/poll">الاستفتاء</a><a class="btn" href="#/new">+ جهاز جديد</a>' +
+          '<a class="btn ghost" id="staleBtn" href="#/stale">أسعار قديمة</a>'
+          + '<a class="btn ghost" href="#/poll">الاستفتاء</a><a class="btn" href="#/new">+ جهاز جديد</a>' +
         '</div>'
       + '<div class="acount">' + rows.length + ' نتيجة</div>'
       + '<div class="alist">' + rows.map(function (p) {
@@ -278,6 +283,100 @@
     }
     $('logout').onclick = doLogout;
     $('logoutTop').onclick = doLogout;
+    /* عدد الأسعار القديمة على الزرار — الملف بيتقرا مرة واحدة وبعدها بيفضل في الذاكرة */
+    loadStale().then(function () {
+      var b = $('staleBtn');
+      if (!b) return;
+      var n = staleRows().filter(function (r) { return r.days != null && r.days > STALE_DAYS; }).length;
+      if (n) b.textContent = 'أسعار قديمة (' + n + ')';
+    });
+  }
+
+  /* ---------------- أسعار قديمة ----------------
+     كل موبايل آخر تحديث لسعره عدّى عليه أكتر من 90 يوم، عشان يتعرف يراجعه.
+     التواريخ جاية من data/stale.json (بيتولد من ملفات الموبايلات في البناء)،
+     والعداد بيتحسب هنا في المتصفح فبيكبر لوحده من غير ما نعيد بناء. */
+  var STALE_DAYS = 90;
+  var AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function priceDate(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[2], +p[1] - 1, +p[0]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function daysSince(d) {
+    var t = new Date(), x = new Date(d.getTime());
+    t.setHours(0, 0, 0, 0); x.setHours(0, 0, 0, 0);
+    return Math.round((t - x) / 86400000);
+  }
+  function fmtDay(d) { return d.getDate() + ' ' + AR_M[d.getMonth()] + ' ' + d.getFullYear(); }
+  function fmtNum(v) { return v == null ? '' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function loadStale() {
+    if (S.stale) return Promise.resolve(S.stale);
+    return fetch('../data/stale.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      S.stale = j || { rows: [] };
+      return S.stale;
+    }).catch(function () {
+      S.stale = { rows: [] };
+      return S.stale;
+    });
+  }
+  function staleRows() {
+    var out = ((S.stale && S.stale.rows) || []).map(function (r) {
+      var d = priceDate(r.price_updated);
+      return { slug: r.slug, name: r.name, brand: r.brand, price: r.price, d: d, days: d ? daysSince(d) : null };
+    });
+    out.sort(function (a, b) {
+      if (a.days == null) return 1;
+      if (b.days == null) return -1;
+      return b.days - a.days;
+    });
+    return out;
+  }
+
+  function renderStale() {
+    app.innerHTML = '<div class="aload">بنقرا تواريخ الأسعار…</div>';
+    loadStale().then(function () {
+      var rows = staleRows();
+      var withD = rows.filter(function (r) { return r.days != null; });
+      var noD = rows.filter(function (r) { return r.days == null; });
+      var old = withD.filter(function (r) { return r.days > STALE_DAYS; });
+      var worst = old.length ? old[0].days : 0;
+
+      function row(r) {
+        return '<a class="asrow" href="#/p/' + encodeURIComponent(r.slug) + '">'
+          + '<span class="an">' + esc(r.name) + '<i>' + esc(r.brand)
+          + (r.d ? ' · آخر تحديث ' + esc(fmtDay(r.d)) : ' · مفيش تاريخ سعر عند المصدر') + '</i></span>'
+          + '<span class="ap num">' + (r.price == null ? '—' : fmtNum(r.price) + ' جنية') + '</span>'
+          + (r.days == null ? '<span class="ax none">—</span>'
+                            : '<span class="ax' + (r.days > 180 ? ' hot' : '') + '">' + r.days + ' يوم</span>')
+          + '</a>';
+      }
+
+      app.innerHTML =
+        '<div class="ahead"><a class="back" href="#/">← كل الموبايلات</a>'
+        + '<h1>أسعار قديمة</h1>'
+        + '<p class="lead">كل موبايل آخر تحديث لسعره عدّى عليه أكتر من ' + STALE_DAYS + ' يوم، والأقدم فوق. '
+        + 'دوس على أي واحد تفتح صفحته وتعدّل سعره، عشان الموقع ما يفضلش يعرض رقم مش واثق فيه.</p></div>'
+        + '<div class="akpis">'
+          + '<div class="akpi"><b>' + old.length + '</b><span>سعر أقدم من ' + STALE_DAYS + ' يوم</span></div>'
+          + '<div class="akpi"><b>' + rows.length + '</b><span>موبايل بسعر مصري</span></div>'
+          + '<div class="akpi"><b>' + worst + '</b><span>أقدم تحديث (يوم)</span></div>'
+        + '</div>'
+        + (old.length
+            ? '<div class="acard"><h2>الأقدم الأول</h2><div class="alist">' + old.map(row).join('') + '</div></div>'
+            : '<div class="anote good">مفيش سعر عدّى ' + STALE_DAYS + ' يوم — كل الأسعار حديثة.</div>')
+        + (noD.length
+            ? '<div class="acard"><h2>من غير تاريخ سعر (' + noD.length + ')</h2>'
+              + '<p class="hint">الموبايلات دي ليها سعر، بس المصدر مكنش ناشر تاريخ تحديث للسعر، فمفيش طريقة نقيس بيها قِدَمه. '
+              + 'تستاهل مراجعة برضه.</p>'
+              + '<div class="alist">' + noD.map(row).join('') + '</div></div>'
+            : '')
+        + '<p class="hint">التاريخ المكتوب هو تاريخ آخر تحديث للسعر عند المصدر، مش تاريخ قراءتنا. '
+        + 'الملف بيتولد مع كل بناء من ملفات الموبايلات، والعداد بيتحسب في المتصفح فبيكبر لوحده.</p>';
+    });
   }
 
   /* ---------------- فتح موبايل / جهاز جديد ---------------- */

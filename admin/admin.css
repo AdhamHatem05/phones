@@ -139,3 +139,24 @@
 .thumb.on-light{background:#fff;border-color:var(--lineh)}
 .thumb.on-dark{background:#0c0d0e}
 .imgbtns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- شاشة «أسعار قديمة» ---------- */
+.akpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.akpi{background:var(--panel);border:1px solid var(--line);padding:9px 10px}
+.akpi b{display:block;font-size:17px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
+.akpi span{display:block;font-size:10px;color:var(--dim);margin-top:3px}
+.asrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2);color:inherit}
+.asrow:last-child{border-bottom:0}
+.asrow:hover{background:#1d1e21;color:inherit}
+.asrow .an{font-size:11.5px;color:#f0f2f4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asrow .an i{display:block;font-style:normal;color:var(--dim);font-size:9.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asrow .ap{font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.asrow .ax{font-size:9.5px;color:var(--warn);border:1px solid var(--line);padding:2px 6px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center;min-width:52px}
+.asrow .ax.hot{color:#ff8f84;border-color:#5a2620;background:#1c1211}
+.asrow .ax.none{color:var(--dim);border-style:dashed}
+@media(max-width:520px){
+  .akpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .asrow{gap:6px;padding:7px 8px}
+  .asrow .ap{font-size:10px}
+  .asrow .ax{font-size:9px;padding:1px 4px;min-width:44px}
+}

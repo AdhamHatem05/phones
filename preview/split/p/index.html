@@ -38,7 +38,7 @@
     var p = idx.filter(function(x){ return x.slug === slug; })[0] || idx.filter(function(x){ return x.price_egp_min && !x.coming; })[0];
     if (!p) return;
     document.title = p.name + ' — معاينة | موبايلك';
-    q('brand').textContent = (p.brand || '') + (p.fiveg ? ' · 5G' : '');
+    q('brand').textContent = (p.brand || '') + (p.fiveg ? '  ·  5G' : '');
     q('name').textContent = p.name;
     q('price').textContent = p.price_egp_min ? n(p.price_egp_min) : '—';
     q('pnote').textContent = p.price_egp_min ? 'أقل سعر للنسخة الأساسية' : (p.price_note || 'السعر غير معروف');
